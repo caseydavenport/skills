@@ -1,0 +1,6 @@
+*-workspace/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Claude Code writes these type declarations each time it loads the plugin.
+.claude-plugin/types/

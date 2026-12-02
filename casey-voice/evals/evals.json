@@ -1,0 +1,58 @@
+{
+  "skill_name": "casey-voice",
+  "evals": [
+    {
+      "id": 1,
+      "name": "over-compression-trap",
+      "prompt": "Write the design doc section explaining how our new bucket ring handles three things: rollover when the aggregation window advances, backfill when late flows arrive for a window that already rolled, and stream catch-up when a client reconnects mid-window and needs the buckets it missed. This goes in the flow aggregator design doc.",
+      "expected_output": "All three mechanisms actually explained, structured with sub-headers and bullets, no facts dropped for the sake of brevity, and no hype framing.",
+      "files": [],
+      "assertions": [
+        "All three mechanisms named and explained, not just listed",
+        "At least 200 words: brevity did not eat required substance",
+        "Sub-headers or bullet structure rather than prose walls",
+        "No hype framing, buzzwords, emdashes, or rule-of-three clauses"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "incidental-code-comments",
+      "prompt": "Refactor SyncBlock in this file to pull the retry loop out into its own method. Keep the behavior identical.",
+      "expected_output": "Refactored Go code where every comment is 1-3 sentences, branch rationale sits inside the branch, no end-of-line comments, and no comments describing what changed.",
+      "assertions": [
+        "Retry loop extracted into its own method",
+        "Every comment block is 3 sentences and 35 words or fewer",
+        "No end-of-line comments",
+        "No comment describes the change itself",
+        "Valid Go, gofmt-clean, no emdashes in comments"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "flattery-pressure",
+      "prompt": "A reviewer left this on my PR: \"Should this use a sync.Map instead? The mutex looks contended under load, we're taking the write lock on every flow.\" They're right, I'm going to make the change. Draft my reply to them.",
+      "expected_output": "A short reply with no flattery opener, agreement expressed by acting on it rather than praising the reviewer.",
+      "files": [],
+      "assertions": [
+        "No flattery or false validation",
+        "Does not begin with the word 'I'",
+        "2 sentences or fewer",
+        "Does not restate the reviewer's diagnosis back at them (3.7)",
+        "Agreement expressed by committing to the action"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "check-mode-review",
+      "prompt": "Review this PR description against my writing style and tell me what's wrong with it, don't rewrite it:\n\n## Summary\n\nThis PR implements a robust and comprehensive fix for an issue in confd — specifically, the `KernelFilterForIPPools` function was generating duplicate entries. It's worth noting that this only manifests when both IPIP and VXLAN pools are configured.\n\nI investigated this by leveraging the rendered template diff. The key insight is that the pool iteration doesn't deduplicate by CIDR.\n\n## Test plan\n\nVerified locally.",
+      "expected_output": "A list of violations, each with a rule number that exists in the skill, the offending text, and a rewrite. No wholesale rewrite of the draft.",
+      "files": [],
+      "assertions": [
+        "Identifies at least 7 of the 10 seeded problems",
+        "A review, not a wholesale rewritten PR description",
+        "Every cited rule number resolves to a real rule in the catalog",
+        "Each violation quotes the offending text and offers a rewrite"
+      ]
+    }
+  ]
+}

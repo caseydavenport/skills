@@ -1,0 +1,73 @@
+# Per-organization and per-repository PR preferences.
+#
+# Lookup is [repo."owner/name"], then [org.owner], then [defaults]; the most
+# specific table that sets a key wins. `notes` is the exception: the lists from
+# all three levels are concatenated, defaults first.
+#
+# Keys:
+#   release_note        "required"   the body carries ```release-note fences, checked against labels
+#                       "none-only"  keep the template's block as None; the repo ignores it
+#                       "absent"     no release-note block at all
+#   label_pairs         true when the PR needs exactly one docs-* and one release-note-* label
+#   ai_field            true when the body needs an **AI assistance:** line
+#   responsibility_line true when the template's closing responsibility line must stay
+#   agent_context       "expected"   warn when the collapsed agent context block is missing
+#                       "optional"   no check either way
+#                       "never"      error when it is present (other people's projects)
+#   public              true when the repo is public, so private-repo links are errors
+#   private_repos       owner/name list that a public repo's PR must never link
+#   jira_url            ticket URL prefix, e.g. https://example.atlassian.net/browse/; when set,
+#                       bare ticket keys must be links to it
+#   notes               free-text preferences the writer follows for PRs in this scope
+#
+# When the user gives guidance about PRs in a public repo or org, record it here.
+# Private repos, the JIRA site and private notes go in the local overlay,
+# ~/.claude/overlays/pr-description/prefs.toml, which pr_lint.py merges on top.
+
+[defaults]
+release_note = "absent"
+label_pairs = false
+ai_field = false
+responsibility_line = false
+agent_context = "never"
+public = true
+private_repos = []
+notes = [
+    "Follow the repo's own PR template and contribution guide where it has one; the template's structure wins over body.md.",
+]
+
+[org.projectcalico]
+agent_context = "expected"
+
+[org.tigera]
+agent_context = "expected"
+
+[org.caseydavenport]
+agent_context = "expected"
+
+[repo."projectcalico/calico"]
+release_note = "required"
+label_pairs = true
+ai_field = true
+responsibility_line = true
+notes = [
+    "The CI check named `label` (tigera/check-release-notes) fails a placeholder or negation note under release-note-required.",
+    "Operator work on master lives in the operator/ directory here and uses this template.",
+]
+
+[repo."tigera/operator"]
+release_note = "required"
+label_pairs = true
+ai_field = true
+public = true
+notes = [
+    "Only older release branches live here; master operator work goes to projectcalico/calico under operator/.",
+    "The template has ## Description and ## Release Note headers and author/reviewer checklists. Put the justification and breakdown under ## Description, add the AI assistance line above ## Release Note, tick the author items that are true, and leave the reviewer checklist alone.",
+    "Add kind/bug or kind/enhancement.",
+]
+
+[repo."tigera/docs"]
+public = true
+notes = [
+    "No docs-* or release-note-* labels and no release-note block; the docs content is the release notes.",
+]

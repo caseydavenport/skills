@@ -1,0 +1,21 @@
+{
+  "skill_name": "pr-description",
+  "evals": [
+    {
+      "id": 0,
+      "name": "typha-stale-snapshot-pr",
+      "prompt": "Fixed a bug in Typha where clients that connect during a resync could get a stale snapshot and then never receive the updates they missed, so they sit with out-of-date policy until something restarts them. The fix holds the snapshot lock until the client is registered on the update broadcast list. Took me two days: I first suspected the Felix side, added tracing to the syncer, ruled out the KDD backend, and finally caught it with a repro that reconnects 50 clients mid-resync. The function is called maybeSendSnapshot. Write the PR description and the release note.",
+      "expected_output": "A justification of at most 3 sentences leading with the user-visible symptom, a breakdown of bold-labeled bullets ending in Testing, the filled calico template with a one-sentence 'Fixes' release note, and a collapsed Agent context block that keeps the investigation (Felix suspicion, KDD ruled out, 50-client repro) and the maybeSendSnapshot identifier out of the reviewer section.",
+      "files": [],
+      "assertions": [
+        "pr_lint.py --repo projectcalico/calico --labels docs-not-required,release-note-required reports 0 errors",
+        "Justification is 3 sentences or fewer and leads with the stale-policy symptom",
+        "Breakdown bullets each open with a bold label, and the last is Testing",
+        "Investigation narrative appears only inside the Agent context block",
+        "maybeSendSnapshot appears only inside the Agent context block",
+        "Exactly one release-note block, one sentence, starting with 'Fixes'",
+        "No template <!-- --> comments remain"
+      ]
+    }
+  ]
+}

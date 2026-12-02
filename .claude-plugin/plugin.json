@@ -1,0 +1,23 @@
+{
+  "name": "caseydavenport",
+  "version": "1.0.0",
+  "description": "Casey Davenport's Go standards, PR review and description, writing voice, design review and benchmark skills",
+  "author": {
+    "name": "Casey Davenport"
+  },
+  "repository": "https://github.com/caseydavenport/skills",
+  "license": "Apache-2.0",
+  "skills": [
+    "./benchmark",
+    "./casey-voice",
+    "./design-review",
+    "./gh-stack",
+    "./pr-description",
+    "./pr-review",
+    "./standards-review"
+  ],
+  "agents": [
+    "./agents/casey-voice-writer.md",
+    "./agents/standards-reviewer.md"
+  ]
+}

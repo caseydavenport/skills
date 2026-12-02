@@ -1,0 +1,25 @@
+version: "2"
+
+# Only the type-aware checks gostd can't do from syntax alone.
+linters:
+  default: none
+  enable:
+    - errcheck
+    - errorlint
+  settings:
+    errcheck:
+      check-blank: true
+      check-type-assertions: false
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+run:
+  timeout: 5m
+  tests: true
+  relative-path-mode: gomod
