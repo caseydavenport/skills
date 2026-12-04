@@ -153,6 +153,130 @@ INFLATED = [
     (r"^\s*ensure\b", "make sure (fine in code, not as a prose opener)"),
 ]
 
+# FP rules: AI writing tells from FAUX-PAS.md at the repo root. Each table holds
+# phrase forms that rarely appear in human technical prose, so a hit is worth a rewrite.
+
+# FP1: chatbot-to-user residue.
+FP_CHATBOT = [
+    (r"\b(i )?hope (this|that|it) helps\b", "delete, stop when the content ends"),
+    (r"\blet me know if (you|there'?s|anything)\b", "delete, or make one concrete offer"),
+    (r"\bfeel free to\b", "delete"),
+    (r"\b(i'?m|i am|i'?d be|i would be) happy to (help|clarify|assist|answer)\b", "delete"),
+    (r"\bwould you like me to\b", "delete, or make one concrete offer"),
+    (r"\bas an ai\b", "delete"),
+    (r"\bas of my (last|latest) (knowledge )?(update|training)\b", "say what you checked and when"),
+    (r"\bknowledge cut-?off\b", "say what you checked and when"),
+    (r"\bapologi[sz]e for (any|the) (confusion|inconvenience)\b", "state the correction"),
+    (r"^(certainly|absolutely|of course)[!,.]", "start with the answer"),
+    (r"\[(insert|add|your) [^\]\n]{1,40}\]", "fill in the placeholder or delete it"),
+]
+
+# FP1 residue that lives in URLs and markup, so it is checked on raw text.
+FP_ARTIFACTS = re.compile(
+    r"utm_source=(chatgpt|openai|copilot)|oaicite|oai_citation|turn\d+search\d+|"
+    r"contentReference\[|\[attached_file:\d+\]", re.I)
+
+# FP2: vocabulary measured at many times its human rate in LLM text.
+FP_VOCAB = [
+    (r"\bdelv(e|es|ed|ing)\b", "look at, read, or delete"),
+    (r"\bdeep[- ]dive\b", "look at, read, or delete"),
+    (r"\bunderscor(ed|ing)\b", "show, or state the fact"),
+    (r"\bunderscores (the|that|how|why|its|their|our|a|an)\b", "show, or state the fact"),
+    (r"\bshowcas(e|es|ed|ing)\b", "show"),
+    (r"\btestament\b", "name the actual thing"),
+    (r"\btapestr(y|ies)\b", "name the actual thing"),
+    (r"\brealms?\b", "name the actual thing"),
+    (r"\bpivotal\b", "say what breaks without it"),
+    (r"\bintricac(y|ies)\b|\bintricate(ly)?\b", "say what makes it hard"),
+    (r"\bmultifaceted\b", "name the facets"),
+    (r"\bmeticulous(ly)?\b", "say what was done, or delete"),
+    (r"\bcommendable\b", "say what was good, or delete"),
+    (r"\bvibrant\b", "delete"),
+    (r"\bgroundbreaking\b|\bgame[- ]changer\b", "say what changed"),
+    (r"\bfoster(s|ed|ing)?\b", "build, encourage"),
+    (r"\bbolster(s|ed|ing)?\b", "strengthen"),
+    (r"\bgarner(s|ed|ing)?\b", "get"),
+    (r"\bseamless(ly)?\b", "say what doesn't break"),
+    (r"\binterplay\b", "say how one affects the other"),
+    (r"\bembark(s|ed|ing)?\b", "start"),
+    (r"\bdependable\b", "say what it does reliably"),
+    (r"\bever[- ]evolving\b|\bfast[- ]paced\b", "delete"),
+]
+
+# FP3: inflated significance and stock framing.
+FP_SIGNIFICANCE = [
+    (r"\b(stands?|serves?) as a (testament|reminder|reflection)\b", "state the fact without the frame"),
+    (r"\bplay(s|ed|ing)? an? (crucial|pivotal|vital|key|significant|central|critical|important) role\b",
+     "say what it does and the consequence"),
+    (r"\bmarks? an? (pivotal|significant|major|important|key) (moment|shift|milestone|turning point)\b",
+     "state the change"),
+    (r"\bin today'?s [^.\n]{0,25}\bworld\b", "delete"),
+    (r"\bat the intersection of\b", "name the actual relation"),
+    (r"\bunlock(s|ed|ing)? the (full )?potential\b", "name the concrete next thing it enables"),
+    (r"\bpav(e|es|ed|ing) the way\b", "name the concrete next thing it enables"),
+    (r"\bindelible\b|\bdeeply rooted\b|\benduring legacy\b", "delete"),
+    (r"\bnavigat(e|es|ing) the (complexit|intricac|challenges)", "handle, and name what"),
+    (r"\b(evolving|shifting|changing) landscape\b", "name the actual thing"),
+]
+
+# FP4: grander verbs in place of plain "is".
+FP_COPULA = [
+    (r"\b(serves|stands|functions) as (a|an|the)\b", "is"),
+    (r"\bboasts?\b", "has"),
+]
+
+# FP5: negative parallelism, denying a claim nobody made.
+FP_NEGATION = [
+    (r"\bnot (just|only|merely|simply) [^.!?\n]{1,60}?[,;]?\s*\b(but|it'?s|they'?re|it is)\b",
+     "state the positive claim"),
+    (r"\b(it|this|that)('s| is| was) not (about )?[^.!?\n]{1,50}[.;,:]\s*(it|this|that)('s| is| was)\b",
+     "state the positive claim"),
+    (r"\b(it|this|that) (isn'?t|wasn'?t) (about )?[^.!?\n]{1,50}[.;,:]\s*(it|this|that)('s| is| was)\b",
+     "state the positive claim"),
+    (r"\bno \w+( \w+)?, no \w+( \w+)?, (just|only)\b", "state the positive claim"),
+    (r"\bshould be (treated|understood|read|seen) as\b[^.\n]{0,60}\brather than\b", "state the claim"),
+    (r"\bdoes not establish\b", "state what it does show"),
+]
+
+# FP6: a fact trailing into an editorializing participle clause.
+FP_TRAILING = [
+    (r",\s+(highlighting|underscoring|emphasi[sz]ing|showcasing|signal(l)?ing|symboli[sz]ing|"
+     r"cementing|solidifying|reinforcing|paving the way)\b",
+     "cut the tail, or make it a sentence with a reason"),
+]
+
+# FP8: signposts, rhetorical reveals, and wrap-up openers.
+FP_SIGNPOST = [
+    (r"\blet'?s break (it|this|that) down\b", "delete"),
+    (r"\bhere'?s (why|what you need to know)\b", "delete, the next sentence is the content"),
+    (r"\bit'?s important to (note|remember|understand)\b", "delete"),
+    (r"(^|[.!?,]\s+)(the|and the|so the) (result|answer|catch|fix|problem|kicker|culprit|twist|"
+     r"takeaway|upshot|verdict)\?", "state the result"),
+    (r"\bwhy does (this|that|it) matter\?", "state the consequence"),
+    (r"(^|[.!?:]\s+)(this|that) matters\b|\bwhy (this|that|it) matters\b", "state the consequence"),
+    (r"\blooking ahead\b", "name the follow-up"),
+    (r"(^|[.!?]\s+)(in summary|in conclusion|to summari[sz]e|to sum up|all in all|"
+     r"at the end of the day)\b", "delete, end on the last real point"),
+    (r"(^|[.!?]\s+)(ultimately|moreover|furthermore|additionally|notably),", "delete the transition"),
+]
+
+# FP9: ritual hedging and vague sourcing.
+FP_HEDGE = [
+    (r"\bbased on (the )?(available|limited) information\b", "say exactly what you couldn't verify"),
+    (r"\bwhile specific details\b", "say exactly what you couldn't verify"),
+    (r"\bis not (widely|extensively|publicly) documented\b", "say exactly what you couldn't verify"),
+    (r"\b(experts|observers|critics) (say|argue|agree|believe|note)\b", "name the source"),
+    (r"\bit is widely (considered|regarded|accepted|believed)\b", "name the source"),
+]
+
+# FP10: curly quotes in text that should be plain.
+FP_CURLY = re.compile(r"[“”‘’]")
+
+FP_TABLES = [
+    ("FP1", FP_CHATBOT), ("FP2", FP_VOCAB), ("FP3", FP_SIGNIFICANCE), ("FP4", FP_COPULA),
+    ("FP5", FP_NEGATION), ("FP6", FP_TRAILING), ("FP8", FP_SIGNPOST), ("FP9", FP_HEDGE),
+]
+
 
 def _swap(old, new):
     """Return a converter replacing the last `old` in a word, keeping its leading capital."""
@@ -315,6 +439,22 @@ def check_prose(body, findings):
     for pattern, fix in ESTIMATE:
         for line, hit in find_all(body, pattern):
             add(findings, "4.13", line, hit, fix)
+
+
+def check_tells(text, raw, findings):
+    """FP rules: the AI writing tells catalogued in FAUX-PAS.md.
+
+    text is the prose to scan, with code and quotes already blanked. raw is the
+    untouched draft, scanned only for chatbot residue in URLs and markup.
+    """
+    for rule, table in FP_TABLES:
+        for pattern, fix in table:
+            for line, hit in find_all(text, pattern, re.I | re.M):
+                add(findings, rule, line, hit, fix + " (FAUX-PAS.md " + rule + ")")
+    for line, hit in find_all(text, FP_CURLY.pattern, 0):
+        add(findings, "FP10", line, hit, "straight quotes (FAUX-PAS.md FP10)")
+    for line, hit in find_all(raw, FP_ARTIFACTS.pattern):
+        add(findings, "FP1", line, hit, "chatbot residue, delete it (FAUX-PAS.md FP1)")
 
 
 def check_spelling(body, findings, identifiers=frozenset()):
@@ -668,11 +808,16 @@ def lint(raw, kind):
 
     body = strip_untouchables(raw)
     check_prose(body, findings)
+
+    # Code files get the tell checks on comment text only, so identifiers and
+    # string literals in the code can't trip them.
     if kind == "comment":
         comments, identifiers = split_comments(raw)
         check_spelling(comments, findings, identifiers)
+        check_tells(comments, raw, findings)
     else:
         check_spelling(body, findings)
+        check_tells(body, raw, findings)
     check_bullets(body, findings)
     if kind in ("pr", "issue", "slack", "doc", "prose", "release-note"):
         check_opener(body, findings)
@@ -703,7 +848,7 @@ def report(findings, kind):
     for f in findings:
         print(f"{f['line']:>4}  {f['rule']:<{width}}  {f['text']}")
         print(f"      {' ' * width}  -> {f['fix']}")
-    print(f"\n{len(findings)} violation(s). Rule numbers refer to SKILL.md.")
+    print(f"\n{len(findings)} violation(s). Rule numbers refer to SKILL.md; FP rules to FAUX-PAS.md.")
     return 1
 
 
@@ -782,6 +927,28 @@ SELF_TESTS = [
     ("comment",
      "// f does one thing. Then another. Then a third. Then a fourth. Then a fifth. Then a sixth.\nfunc f() {}",
      "6.1"),
+    ("prose", "So, the fix is in. I hope this helps!", "FP1"),
+    ("prose", "Certainly! The pool is full.", "FP1"),
+    ("pr", "See [the docs](https://example.com/x?utm_source=chatgpt.com) for details.", "FP1"),
+    ("prose", "Yeah, the release notes are at [insert link].", "FP1"),
+    ("prose", "So, this PR delves into the IPAM allocator.", "FP2"),
+    ("prose", "So, the failure underscores the need for a retry.", "FP2"),
+    ("prose", "So, the new syncer handles upgrades seamlessly.", "FP2"),
+    ("prose", "So, Typha plays a crucial role in scaling Felix.", "FP3"),
+    ("doc", "This design paves the way for per-node policy.", "FP3"),
+    ("prose", "So, the cache serves as the source of truth.", "FP4"),
+    ("prose", "So, it's not a bug, it's a race between the watchers.", "FP5"),
+    ("prose", "So, the change is not just faster but simpler.", "FP5"),
+    ("prose", "So, this isn't about speed. It's about correctness.", "FP5"),
+    ("prose", "So, no retries, no backoff, just a crash.", "FP5"),
+    ("pr", "Moves the check into the syncer, highlighting the ownership boundary.", "FP6"),
+    ("prose", "So, the result? Every pod restarts.", "FP8"),
+    ("prose", "So, the default changed. Here's why that matters.", "FP8"),
+    ("doc", "The watcher resyncs. Ultimately, the cache converges.", "FP8"),
+    ("doc", "In summary, the controller owns the CRD.", "FP8"),
+    ("prose", "So, based on the available information, the leak is in Typha.", "FP9"),
+    ("prose", "So, the \u201cdefault\u201d pool is gone.", "FP10"),
+    ("comment", "// The resync loop showcases the new backoff.\nvar x int", "FP2"),
 ]
 SELF_CLEAN = [
     ("comment",
@@ -831,6 +998,13 @@ SELF_CLEAN = [
     ("prose", "Hm, quoting them:\n\n> The behaviour is initialised.\n\nThe fix keeps it."),
     ("comment", "package p\n\nfunc f() {\n\ts := sel.Normalise()\n\tg(s)\n}"),
     ("comment", "package p\n\n// Normalise trims the selector.\nfunc Normalise(s string) string {\n\treturn s\n}"),
+    ("prose", "So, replace the underscores in the label with dashes."),
+    ("prose", "So, the proxy acts as a client of the API server."),
+    ("prose", "So, the controller is not running, so the CRD never gets created."),
+    ("prose", "So, it uses IPIP rather than VXLAN on this cluster."),
+    ("prose", "So, overall the numbers look fine."),
+    ("prose", "Hm, quoting the bot:\n\n> I hope this helps! The pool delves into it.\n\nNot useful."),
+    ("comment", "package p\n\nfunc f() {\n\tfoster := delve(\"x\")\n\tg(foster)\n}"),
 ]
 
 

@@ -22,7 +22,7 @@ Then add the checkout to the `env` block of `~/.claude/settings.json`, so every 
 "env": { "CLAUDE_CODE_PLUGIN_DIRS": "~/repos/caseydavenport-skills" }
 ```
 
-`make install` links `GO.md` into `~/.claude/` and `bin/` into `~/bin`. `make test` runs the linters' self-tests, and `make list` shows any skill folder the manifest is missing.
+`make install` links `GO.md` and `FAUX-PAS.md` into `~/.claude/` and `bin/` into `~/bin`. `FAUX-PAS.md` catalogs the habits that make text read as AI-written, and `casey_lint.py` flags the countable ones as `FP` rules. `make test` runs the linters' self-tests, and `make list` shows any skill folder the manifest is missing.
 
 ## Skills
 

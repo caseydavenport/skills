@@ -3,7 +3,7 @@
 BIN_DIR := $(HOME)/bin
 
 # Top-level docs that get symlinked into ~/.claude/, where CLAUDE.md can point at them.
-DOCS := GO.md
+DOCS := GO.md FAUX-PAS.md
 
 # Skills and agents load as the caseydavenport plugin through CLAUDE_CODE_PLUGIN_DIRS in
 # ~/.claude/settings.json. install links only what a plugin can't carry.
