@@ -1,6 +1,6 @@
 # Claude Code skills
 
-Casey Davenport's Claude Code skills for Go code standards, PR review, PR descriptions, a personal writing voice, design review, and benchmarks. The repo is one Claude Code plugin, `caseydavenport`, so every skill and agent here is named `caseydavenport:<name>`.
+Casey Davenport's Claude Code skills for Go code standards, PR review, PR descriptions, a personal writing voice, design review, multiple-choice grilling, and benchmarks. The repo is one Claude Code plugin, `caseydavenport`, so every skill and agent here is named `caseydavenport:<name>`.
 
 ## Prerequisites
 
@@ -33,6 +33,7 @@ Then add the checkout to the `env` block of `~/.claude/settings.json`, so every 
 | pr-description | PR body structure, labels, release notes, per-repo and per-org prefs, and the `pr_lint.py` checker |
 | casey-voice | Casey's writing style for commits, PRs, review comments, issues and design docs, with the `casey_lint.py` checker |
 | design-review | Review someone else's design for a simpler architecture, then grill the user until both understand it |
+| grill-me | Interview you about a plan or design one multiple-choice question at a time, until you share an understanding (user-invoked) |
 | benchmark | Build a benchmark suite, profile it, and propose ideal and pragmatic fixes |
 | gh-stack | Manage stacked PRs with `gh stack` |
 

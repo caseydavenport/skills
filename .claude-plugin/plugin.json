@@ -1,7 +1,7 @@
 {
   "name": "caseydavenport",
   "version": "1.0.0",
-  "description": "Casey Davenport's Go standards, PR review and description, writing voice, design review and benchmark skills",
+  "description": "Casey Davenport's Go standards, PR review and description, writing voice, design review, grilling and benchmark skills",
   "author": {
     "name": "Casey Davenport"
   },
@@ -12,6 +12,7 @@
     "./casey-voice",
     "./design-review",
     "./gh-stack",
+    "./grill-me",
     "./pr-description",
     "./pr-review",
     "./standards-review"
