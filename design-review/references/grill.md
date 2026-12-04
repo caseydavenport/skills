@@ -2,7 +2,7 @@
 
 The goal is shared understanding: the user and you both discover how the design works, where its limits are, and what the user thinks of each choice. Assume they start with little context on this design. Every question teaches one piece of the architecture and asks them to take a position on it.
 
-If `mattpocock-skills:grilling` is installed, load it for the round mechanics (design tree, frontier, recommended answers); otherwise follow the tree and round rules below. Rounds use the AskUserQuestion selector. This file adapts the mechanics to design review.
+Read [grill-me/SKILL.md](../../grill-me/SKILL.md) before the first round. It holds the round mechanics: the design tree, the frontier, one selector entry per question, reading the user's notes, and the closing summary. This file adapts them to design review, and where the two differ, this file wins.
 
 ## Before round 1
 
@@ -32,10 +32,9 @@ Each layer depends on the ones above it. Ask a layer's questions only once the l
 
 ## Each round
 
-- Ask through the AskUserQuestion selector: up to four questions per call, the recommended option first with "(Recommended)" on its label. Include the design's own choice as an option even when you recommend against it.
-- Make each question stand alone, because the selector hides the reply. Name the PR, cite file:line, and define any term in the question text.
-- Put longer explanations in the reply, before the selector. When a question rests on what each component holds at each step, show it as a table, with one row per step and one column per component or cluster. For example, the cache state on each replica as a widget moves from replica a to b to c and is deleted.
-- Open each round with a short list of what the last one settled.
+- Include the design's own choice as an option even when you recommend against it.
+- Name the PR and cite file:line in the question text.
+- When a question rests on what each component holds at each step, show it in the reply as a table, with one row per step and one column per component or cluster. For example, the cache state on each replica as a widget moves from replica a to b to c and is deleted.
 
 ## Reading the user's answers
 
