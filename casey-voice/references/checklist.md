@@ -76,6 +76,11 @@ Every hit outside code blocks, inline code, and blockquotes is a violation.
 18. **Agreeing with a reviewer.** Did the reply restate their point back at them or
     narrate the plan? "Yep, I'll fix" is usually the whole thing (3.7).
 
+## AI tells
+
+19. **FP lint findings.** Fix every `FP` finding from `casey_lint.py`; each one names its section in `~/.claude/FAUX-PAS.md`.
+20. **Clusters.** Reread for what the linter cannot see: inflated significance (FP3), a "not X, but Y" contrast it missed (FP5), ritual hedges (FP9), generic claims (FP12). Two or more in one paragraph means rewrite the paragraph, not swap synonyms. Check every link, quote, and number against something you opened (FP13).
+
 ## The cut test
 
 If the draft still feels long after all of the above: delete sentences one at a

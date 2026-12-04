@@ -31,6 +31,16 @@ topic changes. If you are unsure whether they still apply, they do.
 
 The commit you write at the end of a long debugging session is still a commit.
 
+## Avoid AI tells
+
+Before drafting, read `~/.claude/FAUX-PAS.md`. It catalogs the habits that make text read as machine-written (chatbot residue, AI vocabulary, "not X, but Y", trailing ", highlighting ..." clauses, bold labels on every bullet, and more), with a "write instead" fix for each. Do not restate that catalog here; the file is the source of truth.
+
+Readers who spot AI-written text discount it, and that costs Casey credibility with the reviewers and colleagues who read his work. Avoid every tell in the file, and treat `FP` findings from `casey_lint.py` the same as findings under this skill's own rules: fix them before delivering.
+
+Clusters matter more than single words. Two or more tells in one paragraph means rewrite the paragraph around its actual claim. Do not swap each flagged word for a synonym, because that leaves the cluster in place.
+
+Where one of this skill's deliberate conventions collides with the file, such as the "So," and "Yeah," openers or the nit prologue, the convention stays.
+
 ## Your Task
 
 When drafting anything that will appear under Casey's name:
@@ -38,7 +48,8 @@ When drafting anything that will appear under Casey's name:
 1. **Classify the artifact** (table below). Every length rule depends on this.
 2. **Take the budget as a ceiling, not a target.** The budget is the most you may
    write, not the amount you should write.
-3. **Read the reference file** for that artifact type before drafting.
+3. **Read the reference file** for that artifact type before drafting, and
+   `~/.claude/FAUX-PAS.md` (see "Avoid AI tells" above).
 4. **Draft.**
 5. **Run the self-check.** This step is not optional.
 6. **Never rewrite the Untouchables.**
@@ -192,16 +203,16 @@ Disagreement follows a fixed shape:
 
 | Rule | Instruction |
 |---|---|
-| 4.1 | **No emdashes.** Not the unicode em-dash, not the ASCII `--`. Use a single hyphen, a comma, parentheses, or a period. |
-| 4.2 | No AI filler. Delete it rather than replacing it. |
+| 4.1 | **No emdashes.** Not the unicode em-dash, not the ASCII `--`. Use a single hyphen, a comma, parentheses, or a period. Rewrite the sentence rather than swapping every dash for a comma splice (FAUX-PAS.md FP10). |
+| 4.2 | No AI filler. Delete it rather than replacing it. (Chatbot residue and signposting: FAUX-PAS.md FP1, FP8.) |
 | 4.3 | No false validation or flattery. State the finding; the engagement is implicit. |
-| 4.4 | No buzzwords. Use the plain word. |
+| 4.4 | No buzzwords. Use the plain word. (The wider AI vocabulary list is FAUX-PAS.md FP2.) |
 | 4.5 | No dramatic or inflated language. "memory leaks", not "unbounded memory growth". Never "load-bearing"; name what depends on the thing. |
 | 4.6 | No CS jargon where plain language works. Domain terms (BIRD, BGP, eBPF, CRDs) are fine; dressing up simple concepts is not. |
 | 4.7 | No corporate speak and no idioms. Not "synergize", "circle back", "get the ball rolling", "low-hanging fruit": each one has a literal action hiding behind it. Write the action. |
 | 4.8 | Tighten wordy phrasing to the claim it is making. |
 | 4.9 | "In order to" is fine. Casey uses it naturally. Do not overcorrect. |
-| 4.10 | No rule-of-three parallel lists. "no allocation, no copying, no emission" is rhythm, not information. |
+| 4.10 | No rule-of-three parallel lists. "no allocation, no copying, no emission" is rhythm, not information. (Wider form: FAUX-PAS.md FP7.) |
 | 4.11 | **American English.** `-ize`, `-or`, `-er`, and single `l`: "initialize", "behavior", "center", "canceled", "labeled", "license" for the noun too. No "whilst", "amongst", or "learnt". Identifiers, quotes, and config keys keep their spelling, even when British (`Normalise()`, a "behaviour" field). |
 | 4.12 | **Hard stop: no "X is the one that..." framing.** Not "claim 2 is the one that'll bite", "this is the one to watch", "the ones that matter". Say the plain claim: "claim 2 is more likely to happen". |
 | 4.13 | **Hard stop: no time or effort estimates unless Casey asked for one.** Not "about a day all in", "a couple of hours of work", "should take an afternoon". Delete the sentence; never move an estimate from a brief into the draft. |
@@ -359,8 +370,12 @@ Not optional. Run these on your own draft.
 9. **Check the hedges.** Delete adverbs carrying no information ("perhaps", "might
    possibly"). Keep a hedge that carries real uncertainty - deleting that one
    manufactures confidence you do not have (Rule 2.4).
+10. **Run the FAUX-PAS self-check** (`~/.claude/FAUX-PAS.md`): fix every `FP` lint
+    finding, then reread for the tells the linter cannot see (inflated
+    significance, missed "not X, but Y" contrasts, ritual hedges, generic claims).
+    Two or more in one paragraph means rewrite that paragraph.
 
-Then deliver. `scripts/casey_lint.py` automates checks 1, 2, 3, 4, 5, and 8. Run it on any draft longer than a couple of lines,
+Then deliver. `scripts/casey_lint.py` automates checks 1, 2, 3, 4, 5, and 8, plus the countable FP rules. Run it on any draft longer than a couple of lines,
 with the `--type` from the artifact table:
 
 ```
@@ -412,3 +427,4 @@ needs, keep the fact and cut the framing around it instead.
 | Slack messages, JIRA issues, design documents | `references/messaging.md` |
 | Worked before/after examples for every context | `references/context-examples.md` |
 | Full manual audit pass | `references/checklist.md` |
+| Every artifact: the AI tells to avoid | `~/.claude/FAUX-PAS.md` |

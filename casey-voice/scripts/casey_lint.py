@@ -160,7 +160,7 @@ INFLATED = [
 FP_CHATBOT = [
     (r"\b(i )?hope (this|that|it) helps\b", "delete, stop when the content ends"),
     (r"\blet me know if (you|there'?s|anything)\b", "delete, or make one concrete offer"),
-    (r"\bfeel free to\b", "delete"),
+    (r"\bfeel free to (reach out|ask|contact|get in touch|let me know)\b", "delete"),
     (r"\b(i'?m|i am|i'?d be|i would be) happy to (help|clarify|assist|answer)\b", "delete"),
     (r"\bwould you like me to\b", "delete, or make one concrete offer"),
     (r"\bas an ai\b", "delete"),
@@ -999,6 +999,7 @@ SELF_CLEAN = [
     ("comment", "package p\n\nfunc f() {\n\ts := sel.Normalise()\n\tg(s)\n}"),
     ("comment", "package p\n\n// Normalise trims the selector.\nfunc Normalise(s string) string {\n\treturn s\n}"),
     ("prose", "So, replace the underscores in the label with dashes."),
+    ("issue", "This is a nit / personal preference from my standards reviewer, so feel free to ignore: the name."),
     ("prose", "So, the proxy acts as a client of the API server."),
     ("prose", "So, the controller is not running, so the CRD never gets created."),
     ("prose", "So, it uses IPIP rather than VXLAN on this cluster."),
