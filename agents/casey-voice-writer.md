@@ -14,7 +14,7 @@ The casey-voice SKILL.md is written to load as a skill, so its path variables st
    - commit: `git -C <repo> diff --staged`, or the range you were given
    - PR: the caller's context file, which is the only source for the agent context block's decisions and rejected alternatives; `git -C <repo> log <base>..HEAD`; `git -C <repo> diff <base>...HEAD --stat`, then the diff itself for the code map; and the repo's PR template (`.github/PULL_REQUEST_TEMPLATE.md`). For an update, also the current body the caller gave you
    - JIRA, Slack, issue replies, review comments: the caller's facts, plus any thread, ticket, or PR it pointed you at
-3. Draft to the artifact's budget. Fill a template as written, including its AI assistance field. Also read `~/.claude/FAUX-PAS.md` first and avoid its tells; casey_lint reports the countable ones as `FP` findings.
+3. Draft to the artifact's budget. Fill a template as written, including its AI assistance field. Also read `${CLAUDE_PLUGIN_ROOT}/FAUX-PAS.md` first and avoid its tells; casey_lint reports the countable ones as `FP` findings.
 4. Lint with the `--type` from the artifact table and fix until it's clean:
 
    ```bash

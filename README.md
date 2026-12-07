@@ -9,14 +9,27 @@ Casey Davenport's Claude Code skills for Go code standards, PR review, PR descri
 - `gh`, for the PR skills.
 - The `gh-stack` extension for `gh`, for the gh-stack skill.
 
-## Setup
+## Install
+
+In Claude Code, add this repo as a marketplace and install the plugin from it:
+
+```
+/plugin marketplace add caseydavenport/skills
+/plugin install caseydavenport@caseydavenport
+```
+
+`/plugin update caseydavenport@caseydavenport` picks up new versions. The skills read `FAUX-PAS.md` from the plugin itself, so nothing else is needed. `GO.md` is the Go standards document the review skills encode; read it in the repo, or link it with `make install` below so your own CLAUDE.md can point at it.
+
+## Setup from a checkout
+
+To edit the skills and see changes without reinstalling, load them from a clone instead:
 
 ```bash
 git clone https://github.com/caseydavenport/skills.git ~/repos/caseydavenport-skills
 make -C ~/repos/caseydavenport-skills install
 ```
 
-Then add the checkout to the `env` block of `~/.claude/settings.json`, so every session loads the plugin. Separate several plugin directories with colons.
+Then add the checkout to the `env` block of `~/.claude/settings.json`, so every session loads the plugin. Separate several plugin directories with colons. Don't also install it from the marketplace, or the skills load twice.
 
 ```json
 "env": { "CLAUDE_CODE_PLUGIN_DIRS": "~/repos/caseydavenport-skills" }

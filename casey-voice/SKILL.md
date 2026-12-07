@@ -33,7 +33,7 @@ The commit you write at the end of a long debugging session is still a commit.
 
 ## Avoid AI tells
 
-Before drafting, read `~/.claude/FAUX-PAS.md`. It catalogs the habits that make text read as machine-written (chatbot residue, AI vocabulary, "not X, but Y", trailing ", highlighting ..." clauses, bold labels on every bullet, and more), with a "write instead" fix for each. Do not restate that catalog here; the file is the source of truth.
+Before drafting, read `${CLAUDE_PLUGIN_ROOT}/FAUX-PAS.md`. It catalogs the habits that make text read as machine-written (chatbot residue, AI vocabulary, "not X, but Y", trailing ", highlighting ..." clauses, bold labels on every bullet, and more), with a "write instead" fix for each. Do not restate that catalog here; the file is the source of truth.
 
 Readers who spot AI-written text discount it, and that costs Casey credibility with the reviewers and colleagues who read his work. Avoid every tell in the file, and treat `FP` findings from `casey_lint.py` the same as findings under this skill's own rules: fix them before delivering.
 
@@ -49,7 +49,7 @@ When drafting anything that will appear under Casey's name:
 2. **Take the budget as a ceiling, not a target.** The budget is the most you may
    write, not the amount you should write.
 3. **Read the reference file** for that artifact type before drafting, and
-   `~/.claude/FAUX-PAS.md` (see "Avoid AI tells" above).
+   `${CLAUDE_PLUGIN_ROOT}/FAUX-PAS.md` (see "Avoid AI tells" above).
 4. **Draft.**
 5. **Run the self-check.** This step is not optional.
 6. **Never rewrite the Untouchables.**
@@ -370,7 +370,7 @@ Not optional. Run these on your own draft.
 9. **Check the hedges.** Delete adverbs carrying no information ("perhaps", "might
    possibly"). Keep a hedge that carries real uncertainty - deleting that one
    manufactures confidence you do not have (Rule 2.4).
-10. **Run the FAUX-PAS self-check** (`~/.claude/FAUX-PAS.md`): fix every `FP` lint
+10. **Run the FAUX-PAS self-check** (`${CLAUDE_PLUGIN_ROOT}/FAUX-PAS.md`): fix every `FP` lint
     finding, then reread for the tells the linter cannot see (inflated
     significance, missed "not X, but Y" contrasts, ritual hedges, generic claims).
     Two or more in one paragraph means rewrite that paragraph.
@@ -427,4 +427,4 @@ needs, keep the fact and cut the framing around it instead.
 | Slack messages, JIRA issues, design documents | `references/messaging.md` |
 | Worked before/after examples for every context | `references/context-examples.md` |
 | Full manual audit pass | `references/checklist.md` |
-| Every artifact: the AI tells to avoid | `~/.claude/FAUX-PAS.md` |
+| Every artifact: the AI tells to avoid | `${CLAUDE_PLUGIN_ROOT}/FAUX-PAS.md` |

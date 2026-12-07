@@ -1,0 +1,24 @@
+{
+  "name": "caseydavenport",
+  "owner": {
+    "name": "Casey Davenport",
+    "url": "https://github.com/caseydavenport"
+  },
+  "description": "Casey Davenport's Claude Code skills: Go standards, PR review and descriptions, writing voice, design review, grilling and benchmarks.",
+  "plugins": [
+    {
+      "name": "caseydavenport",
+      "source": "./",
+      "description": "Go standards review, PR review and descriptions, a writing voice with its linter, design review, grilling and benchmarks.",
+      "category": "engineering",
+      "keywords": [
+        "go",
+        "code-review",
+        "pull-requests",
+        "writing",
+        "design-review",
+        "benchmarks"
+      ]
+    }
+  ]
+}
