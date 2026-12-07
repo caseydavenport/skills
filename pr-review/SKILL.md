@@ -14,7 +14,7 @@ Scripts live in `${CLAUDE_SKILL_DIR}/scripts/`; `$S` below means that directory,
 ## Setup (both modes)
 
 1. **State.** `$S/pr_state.py <pr> > $T/state.json`. It holds the PR's refs and head SHA, the user's pending review with its threads, every other thread with replies, their submitted reviews, and the line ranges a comment may target.
-2. **Checklist.** Read `${CLAUDE_SKILL_DIR}/checklist.md`, and `~/.claude/overlays/pr-review.md` if it exists, now, so it is in context before `/code-review` forks. Every pass in this run applies it.
+2. **Checklist.** Read `${CLAUDE_SKILL_DIR}/checklist.md`, and `~/.claude/overlays/pr-review.md` if it exists, now, so it is in context before `/code-review` forks. Every pass in this run applies it. When the overlay names another skill to load for PRs that touch certain paths, match those paths against the files under `commentable` in `$T/state.json` and invoke the skill here, for the same reason: the fork only inherits what is already in context.
 3. **Worktrees.** Fetch the PR into the main clone without trusting any remote name, then add two worktrees under `$T`:
 
    ```bash
