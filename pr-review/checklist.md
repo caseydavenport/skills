@@ -23,4 +23,4 @@ Extra instructions every pr-review run applies on top of `/code-review` and the 
 
 ## Library design
 
-- **P9** Flag a change that widens a shared library's surface with shallow pieces, such as a new exported method, Spec field or identity struct that hands callers raw parts (tokens, users, groups, the mode) to assemble themselves. Ask whether an existing method can cover the case, or whether one narrow method can hide the work (for example, returning a ready client rather than the credentials to build one).
+- **P9** (The architecture-reviewer agent owns this when `arch_gate.py` fires, which it does for every Go change this item covers. The code-review fork still applies it to other languages.) Flag a change that widens a shared library's surface with shallow pieces, such as a new exported method, Spec field or identity struct that hands callers raw parts (tokens, users, groups, the mode) to assemble themselves. Ask whether an existing method can cover the case, or whether one narrow method can hide the work (for example, returning a ready client rather than the credentials to build one).

@@ -29,7 +29,7 @@ Then add the checkout to the `env` block of `~/.claude/settings.json`, so every 
 | Skill | What it does |
 |-------|--------------|
 | standards-review | Diff-scoped Go linter plus a judgment checklist for the standards in `GO.md` |
-| pr-review | Review a PR into a pending GitHub review, with `/code-review`, the standards pass and a growing checklist |
+| pr-review | Review a PR into a pending GitHub review, with `/code-review`, the standards pass, a gated architecture pass and a growing checklist |
 | pr-description | PR body structure, labels, release notes, per-repo and per-org prefs, and the `pr_lint.py` checker |
 | casey-voice | Casey's writing style for commits, PRs, review comments, issues and design docs, with the `casey_lint.py` checker |
 | design-review | Review someone else's design for a simpler architecture, then grill the user until both understand it |
@@ -42,6 +42,7 @@ Then add the checkout to the `env` block of `~/.claude/settings.json`, so every 
 | Agent | What it does |
 |-------|--------------|
 | standards-reviewer | Runs standards-review in a fresh context, in fix or report mode |
+| architecture-reviewer | Judges a PR's module design with the deep-module vocabulary from `mattpocock-skills:codebase-design`, which must be installed; pr-review runs it only when `arch_gate.py` fires |
 | casey-voice-writer | Drafts text in Casey's voice in a fresh context, so casey-voice never loads in the main session |
 
 ## Local overlays
