@@ -1,6 +1,6 @@
 ---
 name: architecture-reviewer
-description: Reviews a PR's diff for module-design problems it creates or worsens - new modules whose interface is as big as what they do, interfaces with one implementation, logic that leaks across package lines, shared-library methods that hand callers raw parts to assemble - using the deep-module vocabulary from mattpocock-skills:codebase-design. Read-only and non-interactive; returns findings ranked Strong, Worth exploring or Speculative, each split into PR-caused or pre-existing. Give it a worktree at the PR head, a base ref, the arch_gate.py output, and the PR title and body. pr-review dispatches it only when arch_gate.py says run.
+description: Reviews a PR's diff for module-design problems it creates or worsens - new modules whose interface is as big as what they do, interfaces with one implementation, logic that leaks across package lines, shared-library methods that hand callers raw parts to assemble - using the deep-module vocabulary from mattpocock-skills:codebase-design. Read-only and non-interactive; returns findings ranked Strong, Worth exploring or Speculative, each split into PR-caused or pre-existing. Give it a worktree at the PR head, a base ref, the arch_gate.py output, and the PR title and body. The caseydavenport:pr review mode dispatches it only when arch_gate.py says run.
 tools: Bash, Read, Grep, Glob, Skill
 model: inherit
 ---

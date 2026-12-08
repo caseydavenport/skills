@@ -1,11 +1,11 @@
 # PR Workflow
 
 Casey's conventions for commit messages and code review comments. PR
-descriptions and release notes live in the caseydavenport:pr-description skill.
+descriptions and release notes live in the caseydavenport:pr skill (describe mode).
 
 ## PR Descriptions and Release Notes
 
-The caseydavenport:pr-description skill owns these: its `references/body.md` for the body and `template-and-labels.md` for the template, labels, and release notes. The voice rules here still apply inside them.
+The caseydavenport:pr skill (describe mode) owns these: its `references/body.md` for the body and `template-and-labels.md` for the template, labels, and release notes. The voice rules here still apply inside them.
 
 ## Commit Messages
 

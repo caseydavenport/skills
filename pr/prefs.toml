@@ -22,7 +22,7 @@
 #
 # When the user gives guidance about PRs in a public repo or org, record it here.
 # Private repos, the JIRA site and private notes go in the local overlay,
-# ~/.claude/overlays/pr-description/prefs.toml, which pr_lint.py merges on top.
+# ~/.claude/overlays/pr/prefs.toml, which pr_lint.py merges on top.
 
 [defaults]
 release_note = "absent"

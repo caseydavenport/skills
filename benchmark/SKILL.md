@@ -67,7 +67,7 @@ Present the proposal and ask which items to take, in one question with the pragm
 4. **Hold the invariants.** Before reworking a write path, find what must stay byte-identical (derived IDs, wire formats, sort order) and the test that pins it. Keep that test green rather than rewriting it.
 5. **Watch for new worst cases.** A clever fallback can turn linear work quadratic on crafted input. On a service that fronts a search backend, restarting a stream decoder after every syntax error could rescan a very large body once per bad line. Bound the work per input line.
 6. **After numbers.** Rerun the same family at `BENCH_COUNT=6` on the new head, compare with `benchstat base.txt head.txt`, and quote only significant rows (`p<0.05`) in the PR.
-7. **Hand off:** `caseydavenport:standards-reviewer` in fix mode before the first push (the diff is usually past its size gate), `caseydavenport:pr-description` for the body, and the user's ticket tooling to link the PR and raise the ideal tier as its own story.
+7. **Hand off:** `caseydavenport:standards-reviewer` in fix mode before the first push (the diff is usually past its size gate), `caseydavenport:pr` describe mode for the body, and the user's ticket tooling to link the PR and raise the ideal tier as its own story.
 
 ## Report
 

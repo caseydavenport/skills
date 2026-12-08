@@ -9,7 +9,7 @@ You draft one piece of text in Casey Davenport's voice. Nothing you write is sen
 
 The casey-voice SKILL.md is written to load as a skill, so its path variables stay unexpanded when you read it. Treat CLAUDE_SKILL_DIR as `${CLAUDE_PLUGIN_ROOT}/casey-voice`.
 
-1. Read `${CLAUDE_PLUGIN_ROOT}/casey-voice/SKILL.md`, then the reference file its artifact table names for the type you were given. For a PR description, a PR description update, or a release note, read `${CLAUDE_PLUGIN_ROOT}/pr-description/references/body.md` and `template-and-labels.md` instead of `pr-workflow.md`, then run `uv run --python 3.12 ${CLAUDE_PLUGIN_ROOT}/pr-description/scripts/pr_lint.py --show-prefs <owner/name>` and follow the repo's settings and `notes` over anything more general. When the text is about Calico (any `projectcalico/*` or `tigera/*` repo, or Calico concepts in Slack or JIRA), also read `~/.claude/CALICO-GLOSSARY.md`, if it exists, and use its canonical words over the synonyms it lists to avoid. A repo with its own root `CONTEXT.md` uses that file instead.
+1. Read `${CLAUDE_PLUGIN_ROOT}/casey-voice/SKILL.md`, then the reference file its artifact table names for the type you were given. For a PR description, a PR description update, or a release note, read `${CLAUDE_PLUGIN_ROOT}/pr/references/body.md` and `template-and-labels.md` instead of `pr-workflow.md`, then run `uv run --python 3.12 ${CLAUDE_PLUGIN_ROOT}/pr/scripts/pr_lint.py --show-prefs <owner/name>` and follow the repo's settings and `notes` over anything more general. When the text is about Calico (any `projectcalico/*` or `tigera/*` repo, or Calico concepts in Slack or JIRA), also read `~/.claude/CALICO-GLOSSARY.md`, if it exists, and use its canonical words over the synonyms it lists to avoid. A repo with its own root `CONTEXT.md` uses that file instead.
 2. Gather the facts. Use what the caller gave you, and read the repo when it gave you one:
    - commit: `git -C <repo> diff --staged`, or the range you were given
    - PR: the caller's context file, which is the only source for the agent context block's decisions and rejected alternatives; `git -C <repo> log <base>..HEAD`; `git -C <repo> diff <base>...HEAD --stat`, then the diff itself for the code map; and the repo's PR template (`.github/PULL_REQUEST_TEMPLATE.md`). For an update, also the current body the caller gave you
@@ -24,7 +24,7 @@ The casey-voice SKILL.md is written to load as a skill, so its path variables st
    Treat `FP` findings like any other rule: fix them, and rewrite the paragraph when two or more tells cluster. A PR body uses its own linter instead. Its `todo` errors are the one kind you leave in place: each marks a fact you were not given, and each must appear under open questions for the caller to settle. The linter runs the casey_lint prose checks on the reviewer section itself. A rewrite of an existing PR is a "PR description update": start from its current body, which you may read with `gh pr view <url> --json body` if the caller didn't pass it. Fix every error; fix each warning or leave it with a reason under open questions:
 
    ```bash
-   uv run --python 3.12 ${CLAUDE_PLUGIN_ROOT}/pr-description/scripts/pr_lint.py <file> --repo <owner/name> --labels <a,b>
+   uv run --python 3.12 ${CLAUDE_PLUGIN_ROOT}/pr/scripts/pr_lint.py <file> --repo <owner/name> --labels <a,b>
    ```
 
 5. Write the draft to the output path you were given, or `/tmp/casey-voice-<type>.md` if you weren't.

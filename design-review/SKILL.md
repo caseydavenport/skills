@@ -1,6 +1,6 @@
 ---
 name: design-review
-description: Review someone else's design doc or design PR (in any repo) for a simpler architecture, adversarially, with blind alternative architectures, verified critic findings and a judge report; then grill the user on the design until both understand it, and turn the results into pending PR comments reconciled with every existing thread. Use for "review this design", "review designs PR <N>", "simplify this architecture", "what are the alternatives to <design>", "grill me on this design", "help me understand this design", "turn this into pending comments on the design PR". Not for writing your own design and not for code PRs (pr-review).
+description: Review someone else's design doc or design PR (in any repo) for a simpler architecture, adversarially, with blind alternative architectures, verified critic findings and a judge report; then grill the user on the design until both understand it, and turn the results into pending PR comments reconciled with every existing thread. Use for "review this design", "review designs PR <N>", "simplify this architecture", "what are the alternatives to <design>", "grill me on this design", "help me understand this design", "turn this into pending comments on the design PR". Not for writing your own design and not for code PRs (caseydavenport:pr review mode).
 ---
 
 # design-review
@@ -56,7 +56,7 @@ The user floats an alternative architecture as a question, never as a recommenda
 The user's comments land in their pending review next to other reviewers' threads and their own earlier ones. A comment that repeats a settled thread, or contradicts their own pending one, costs them credibility, so reconcile every item before drafting.
 
 1. **Pick the items** with the user. They come from the report, or from the "Questions for the author" and "Changes to suggest" sections of `$OUT/grilling-decisions.md`.
-2. **Load the review state.** Run `${CLAUDE_PLUGIN_ROOT}/pr-review/scripts/pr_state.py <owner/repo#N> > $T/state.json`. It returns every thread with its replies and its resolved and outdated flags, plus the user's pending review and its threads.
+2. **Load the review state.** Run `${CLAUDE_PLUGIN_ROOT}/pr/scripts/pr_state.py <owner/repo#N> > $T/state.json`. It returns every thread with its replies and its resolved and outdated flags, plus the user's pending review and its threads.
    - Write a digest with `jq`, one block per thread: id, author, open, resolved or outdated, path:line, the first comment, and the replies. Read the whole digest, including the author's replies, because they often say a point was fixed in a later commit.
    - Check the PR head against the SHA the review ran on, with `gh pr view <N> --json headRefOid,commits`. If it moved, re-anchor against the new head.
    - Note any pending comment whose original commit is older than the head. It may already be addressed.
@@ -68,7 +68,7 @@ The user's comments land in their pending review next to other reviewers' thread
 
    Also list the user's own open threads that a decision in this session has settled, so they can resolve them.
 4. **Write a facts file** at `$OUT/comment-facts.md` with one entry per block. Each entry holds the header (`path:line`, `REPLY PRRT_...` or `EDIT PRRC_...`), the facts with every file:line, the user's position, and for an edit the comment's current text. Verify each code claim at a commit that is on GitHub before it goes in.
-5. **Draft through `caseydavenport:casey-voice-writer`**, one call for the batch. Give it the facts file, the tone above, the style of the user's existing pending comments, and an output path in `$OUT`. Ask it for the block format in `${CLAUDE_PLUGIN_ROOT}/pr-review/scripts/draft_to_json.py`'s docstring, and to run that script so each block is linted.
+5. **Draft through `caseydavenport:casey-voice-writer`**, one call for the batch. Give it the facts file, the tone above, the style of the user's existing pending comments, and an output path in `$OUT`. Ask it for the block format in `${CLAUDE_PLUGIN_ROOT}/pr/scripts/draft_to_json.py`'s docstring, and to run that script so each block is linted.
 6. **Check every citation** in the draft against the files in `$T/pr`. The writer copies line numbers from the facts file, so a wrong one there lands in the comment.
 7. **Show the user the plan and the draft, and wait for their go-ahead.** The plan is a table of item, action, and anchor or thread, followed by the covered items and the threads they can resolve. Public repos never link private ones; summarize inline instead.
-8. **Post** with `${CLAUDE_PLUGIN_ROOT}/pr-review/scripts/post_review.py <pr> <json>`. It adds new comments, replies and edits to the user's pending review, and never submits it.
+8. **Post** with `${CLAUDE_PLUGIN_ROOT}/pr/scripts/post_review.py <pr> <json>`. It adds new comments, replies and edits to the user's pending review, and never submits it.

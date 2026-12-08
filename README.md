@@ -29,8 +29,7 @@ Then add the checkout to the `env` block of `~/.claude/settings.json`, so every 
 | Skill | What it does |
 |-------|--------------|
 | standards-review | Diff-scoped Go linter plus a judgment checklist for the standards in `GO.md` |
-| pr-review | Review a PR into a pending GitHub review, with `/code-review`, the standards pass, a gated architecture pass and a growing checklist |
-| pr-description | PR body structure, labels, release notes, per-repo and per-org prefs, and the `pr_lint.py` checker |
+| pr | One skill per PR job. `describe` writes and lints PR bodies, labels and release notes with the `pr_lint.py` checker. `review` and `re-review` turn `/code-review`, the standards pass, a gated architecture pass and a checklist into a pending GitHub review. `feedback` addresses review comments on your own PR |
 | casey-voice | Casey's writing style for commits, PRs, review comments, issues and design docs, with the `casey_lint.py` checker |
 | design-review | Review someone else's design for a simpler architecture, then grill the user until both understand it |
 | grill-me | Interview you about a plan or design one multiple-choice question at a time, until you share an understanding (user-invoked) |
@@ -42,7 +41,7 @@ Then add the checkout to the `env` block of `~/.claude/settings.json`, so every 
 | Agent | What it does |
 |-------|--------------|
 | standards-reviewer | Runs standards-review in a fresh context, in fix or report mode |
-| architecture-reviewer | Judges a PR's module design with the deep-module vocabulary from `mattpocock-skills:codebase-design`, which must be installed; pr-review runs it only when `arch_gate.py` fires |
+| architecture-reviewer | Judges a PR's module design with the deep-module vocabulary from `mattpocock-skills:codebase-design`, which must be installed; pr review mode runs it only when `arch_gate.py` fires |
 | casey-voice-writer | Drafts text in Casey's voice in a fresh context, so casey-voice never loads in the main session |
 
 ## Local overlays
@@ -51,9 +50,8 @@ Rules that only apply to private repos stay out of this repo. A skill reads its 
 
 | File | Read by |
 |------|---------|
-| `~/.claude/overlays/pr-review.md` | pr-review, extra checklist items |
-| `~/.claude/overlays/pr-description.md` | pr-description, label-bot rules and hand-offs after a PR opens |
-| `~/.claude/overlays/pr-description/prefs.toml` | `pr_lint.py`, merged over `pr-description/prefs.toml` |
+| `~/.claude/overlays/pr.md` | pr, a section per mode: label-bot rules and hand-offs, extra review checklist items, and what runs after a feedback push |
+| `~/.claude/overlays/pr/prefs.toml` | `pr_lint.py`, merged over `pr/prefs.toml` |
 | `~/.claude/overlays/standards-review/lint.json` | `lint.py`, extra generated paths and per-repo rule exemptions |
 | `~/.claude/overlays/gh-stack.md` | gh-stack, local CI and PR-board rules |
 

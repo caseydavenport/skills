@@ -1,6 +1,6 @@
-# pr-review checklist
+# review checklist
 
-Extra instructions every pr-review run applies on top of `/code-review` and the standards pass. Add an item whenever a review comment comes up twice. Give each item the next free ID; findings cite it as `[P<n>]`. Items for private repos go in the local overlay, `~/.claude/overlays/pr-review.md`, with the same IDs.
+Extra instructions every review-mode run applies on top of `/code-review` and the standards pass. Add an item whenever a review comment comes up twice. Give each item the next free ID; findings cite it as `[P<n>]`. Items for private repos go in the local overlay, the review section of `~/.claude/overlays/pr.md`, with the same IDs.
 
 ## Verify, don't read
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a PR body against the pr-description contract.
+"""Check a PR body against the pr skill body contract.
 
 Errors break the contract (structure, template, labels, links) and must be
 fixed before the body goes up. Warnings flag verbosity and style that a human
@@ -11,7 +11,7 @@ block at the end is for future AI sessions and only gets the structural ones.
 
 Which checks apply to a repo comes from prefs.toml next to this script:
 [repo."owner/name"], then [org.owner], then [defaults]. A local overlay at
-~/.claude/overlays/pr-description/prefs.toml, when present, is merged on top,
+~/.claude/overlays/pr/prefs.toml, when present, is merged on top,
 so private repos and org rules stay out of this file.
 
 Usage:
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "casey-voice" / "sc
 import casey_lint
 
 PREFS_FILE = Path(__file__).resolve().parents[1] / "prefs.toml"
-OVERLAY_FILE = Path.home() / ".claude" / "overlays" / "pr-description" / "prefs.toml"
+OVERLAY_FILE = Path.home() / ".claude" / "overlays" / "pr" / "prefs.toml"
 
 # Notes the check-release-notes CI action rejects under release-note-required.
 PLACEHOLDERS = {"TBD", "TODO", "FIXME", "XXX", "WIP", "PENDING"}
@@ -565,7 +565,7 @@ def self_test():
 
 
 def main():
-    p = argparse.ArgumentParser(description="PR body linter for the pr-description skill")
+    p = argparse.ArgumentParser(description="PR body linter for the pr skill")
     p.add_argument("file", nargs="?", help="body file, or - for stdin")
     p.add_argument("--repo", help="owner/name, which picks the repo's prefs from prefs.toml")
     p.add_argument("--show-prefs", metavar="OWNER/NAME", help="print the merged prefs for a repo and exit")

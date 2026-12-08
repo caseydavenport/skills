@@ -15,7 +15,7 @@ context type.
 6. [GitHub Issue Comments (Community)](#github-issue-comments-community)
 7. [Slack Messages](#slack-messages)
 
-PR description and release note examples live in the caseydavenport:pr-description skill.
+PR description and release note examples live in the caseydavenport:pr skill (describe mode).
 
 ---
 

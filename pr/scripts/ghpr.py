@@ -1,4 +1,4 @@
-"""Shared GitHub helpers for the pr-review scripts: PR ref parsing, GraphQL calls,
+"""Shared GitHub helpers for the pr skill scripts: PR ref parsing, GraphQL calls,
 and the commentable line ranges of a PR diff."""
 
 import json

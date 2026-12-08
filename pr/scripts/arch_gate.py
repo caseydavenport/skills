@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decides whether a PR has architectural implications worth an architecture pass.
 
-pr-review runs the architecture-reviewer agent only when this prints "run": true.
+Review mode runs the architecture-reviewer agent only when this prints "run": true.
 It compares each touched package's exported surface at the merge base and the head,
 so a receiver rename or a new comment doesn't count. Go is parsed in full; TypeScript
 and Python only report new exported types. Prints JSON: run, reasons, packages, stats.

@@ -1,13 +1,8 @@
----
-name: pr-description
-description: Use when opening a pull request, rewriting or updating an existing PR's body or title after new pushes or review rounds, setting PR labels or release notes, or checking whether a PR description is any good, in any repo the user opens PRs in.
----
-
-# PR descriptions
+# describe mode
 
 A PR body serves a human reviewer and a future agent. The reviewer gets a short justification and a structured breakdown they can read in under a minute. The agent gets a collapsed `<details>` block at the end holding the decisions, rejected alternatives, and code map that the diff doesn't show.
 
-This skill owns the workflow. The `caseydavenport:casey-voice-writer` agent drafts the text from `references/body.md` and `references/template-and-labels.md`, and `scripts/pr_lint.py` checks it. Don't load those references in the main session; the writer reads them.
+This mode owns the workflow. The `caseydavenport:casey-voice-writer` agent drafts the text from `references/body.md` and `references/template-and-labels.md`, and `scripts/pr_lint.py` checks it. Don't load those references in the main session; the writer reads them.
 
 ## Creating a PR
 
@@ -31,11 +26,11 @@ This skill owns the workflow. The `caseydavenport:casey-voice-writer` agent draf
 6. **Lint the live PR** with `pr_lint.py --pr <url>`. GitHub occasionally rewrites line endings or the template.
 7. **Hand off** to whatever ticket and PR-board steps the overlay lists.
 
-If `~/.claude/overlays/pr-description.md` exists, read it before step 1. It holds local label-bot rules and hand-offs, and they win over this file. (`pr_lint.py` separately reads `~/.claude/overlays/pr-description/prefs.toml` for per-repo lint settings.)
+The overlay's describe section, read before step 1, holds local label-bot rules and hand-offs, and they win over this file. `pr_lint.py` separately reads `~/.claude/overlays/pr/prefs.toml` for per-repo lint settings.
 
 ## Updating a PR
 
-Update the body whenever pushes change what the PR does, a review round changes the approach, or the PR is picked up again and the body no longer matches the diff. A body that describes an earlier version of the PR misleads both readers.
+Update the body whenever pushes change what the PR does, a review round changes the approach, or the PR is picked up again and the body no longer matches the diff. A body that describes an earlier version of the PR misleads both readers. Feedback mode runs this section at the end of a review round.
 
 1. Read the current body and labels: `gh pr view <url> --json body,labels,title`.
 2. Write the context file with what changed since the body was written, and why.

@@ -1,20 +1,17 @@
----
-name: pr-review
-description: The user's PR review. Wraps the built-in /code-review at high effort, runs the caseydavenport:standards-reviewer agent alongside it, adds a caseydavenport:architecture-reviewer pass when a gate script finds architectural implications (a new package or interface, a changed exported surface in a shared package, a change spread across packages), applies the user's growing review checklist, and writes the findings in the user's voice into a PENDING GitHub review (appending to their existing pending review if there is one), with GitHub suggestion blocks for every standards fix and any concrete code fix. Also checks their existing pending comments for validity. Has a re-review mode that checks whether their earlier comments were addressed, resolves the ones that were, and reports what is still open and whether anything blocks merge. Use for "review <PR>", "/pr-review", "re-review <PR>", "did they address my comments", "check my review on <PR>". Never submits a review.
----
+# review and re-review modes
 
-# pr-review
+The user's PR review. It wraps the built-in /code-review at high effort, runs the `caseydavenport:standards-reviewer` agent alongside it, and adds a `caseydavenport:architecture-reviewer` pass when a gate script finds architectural implications. It applies the user's growing checklist and writes the findings in the user's voice into a PENDING GitHub review, with suggestion blocks for every standards fix and any concrete code fix.
 
 Two modes: **review** (the default) and **re-review** ("re-review", "did they address my comments", "check the follow-ups"). Both end with comments in the user's PENDING review on GitHub. Nothing is ever submitted: the user reads the pending review and submits it from the GitHub UI.
 
-Arguments: a PR (URL, `owner/name#N`, or `N` in the current repo), optionally `re-review`, optionally an effort level for `/code-review` (default `high`).
+Arguments: a PR (URL, `owner/name#N`, or `N` in the current repo), optionally an effort level for `/code-review` (default `high`).
 
-Scripts live in `${CLAUDE_SKILL_DIR}/scripts/`; `$S` below means that directory, and `$T` means a scratch directory for this run (`$CLAUDE_JOB_DIR/tmp` in a background job, otherwise `/tmp/pr-review-<N>`). `$C` means the repo's main local clone: the current directory when it is that repo, otherwise ask the user where it is.
+`$S` and `$T` are as SKILL.md defines them. `$C` means the repo's main local clone: the current directory when it is that repo, otherwise ask the user where it is.
 
 ## Setup (both modes)
 
 1. **State.** `$S/pr_state.py <pr> > $T/state.json`. It holds the PR's refs and head SHA, the user's pending review with its threads, every other thread with replies, their submitted reviews, and the line ranges a comment may target.
-2. **Checklist.** Read `${CLAUDE_SKILL_DIR}/checklist.md`, and `~/.claude/overlays/pr-review.md` if it exists, now, so it is in context before `/code-review` forks. Every pass in this run applies it. When the overlay names another skill to load for PRs that touch certain paths, match those paths against the files under `commentable` in `$T/state.json` and invoke the skill here, for the same reason: the fork only inherits what is already in context.
+2. **Checklist.** Read `${CLAUDE_SKILL_DIR}/checklist.md`, and the review section of `~/.claude/overlays/pr.md` if it exists, now, so it is in context before `/code-review` forks. Every pass in this run applies it. When the overlay names another skill to load for PRs that touch certain paths, match those paths against the files under `commentable` in `$T/state.json` and invoke the skill here, for the same reason: the fork only inherits what is already in context.
 3. **Worktrees.** Fetch the PR into the main clone without trusting any remote name, then add two worktrees under `$T`:
 
    ```bash
@@ -29,7 +26,7 @@ Scripts live in `${CLAUDE_SKILL_DIR}/scripts/`; `$S` below means that directory,
 ## Review mode
 
 4. **Gate the architecture pass, then run the passes in parallel.** First run `$S/arch_gate.py --repo $T/review-<N> --base refs/pr-review/<N>/base > $T/arch_gate.json`. It diffs from the merge base and prints `run`, the `reasons` it fired, and the touched `packages`. It fires on a new package, a new interface or exported type, a changed exported surface in a package other packages import, or source changes across three or more packages. Then start every pass that applies and wait for all their notifications (don't poll):
-   - **Correctness**: the `code-review` skill with args `<PR URL> <effort>`. It forks from this context, so it sees these instructions. **To the code-review fork:** review the code in `$T/review-<N>`, apply checklist.md and cite its items as `[P<n>]`, and return findings only. Don't run the standards pass (pr-review does), and don't post, draft voice text, or touch GitHub. Those steps belong to the main session.
+   - **Correctness**: the `code-review` skill with args `<PR URL> <effort>`. It forks from this context, so it sees these instructions. **To the code-review fork:** review the code in `$T/review-<N>`, apply checklist.md and cite its items as `[P<n>]`, and return findings only. Don't run the standards pass (this skill does), and don't post, draft voice text, or touch GitHub. Those steps belong to the main session.
    - **Standards**: when the diff touches `.go`, `.py` or `.sh` files, dispatch the `caseydavenport:standards-reviewer` agent in **fix** mode on `$T/review-<N>-std` with base `refs/pr-review/<N>/base`. Tell it this is a scratch copy of someone else's PR: make every finding that can be fixed by editing the touched lines (judgment items included), commit once, and report each finding with its file and line *at the PR head*, marked fixed or left.
    - **Architecture**: only when `$T/arch_gate.json` says `"run": true`. Dispatch the `caseydavenport:architecture-reviewer` agent with the worktree `$T/review-<N>` (it only reads, so it can share with `/code-review`), base `refs/pr-review/<N>/base`, the path to `$T/arch_gate.json`, and the PR title and body from `$T/state.json`. It returns findings, each with a strength, an origin of `pr` or `pre-existing`, and an anchor. It covers checklist P9, so the code-review fork can skip P9 when this pass runs.
 5. **Suggestions from the standards commit.** `$S/suggestions.py --repo $T/review-<N>-std --base <head_sha> --state $T/state.json`. Match each hunk to its standards finding by file and line. Every standards finding whose hunk is `in_diff` gets that suggestion block verbatim. A finding with no hunk, or a hunk outside the diff, becomes a plain comment. On someone else's PR, group cosmetic findings by kind first, per checklist P10: one comment per kind, not per instance.
@@ -71,6 +68,12 @@ Lead with the link to the pending review and the verdict (re-review: "no blocker
 
 Never reply to another reviewer's thread or submit the review. The pending review is the user's to edit and send.
 
-## Fixing the user's own PR
+## Self-review mode
 
-When the PR is the user's own and they ask to fix their pending comments ("fix them"), make the changes, commit and push, then delete the whole pending review without asking: `gh api graphql -f query='mutation { deletePullRequestReview(input:{pullRequestReviewId:"<PRR_ id>"}) { clientMutationId } }'`. The comments were notes to themselves, and once the code changes they're stale. Check that `gh api repos/<owner>/<name>/pulls/<N>/reviews` shows no `PENDING` review afterwards.
+Review the user's own PR, then fix what the review found in the same run. The findings go into the user's pending review first, so whatever isn't fixed stays there as a to-do they can read in the GitHub UI. Stop if the PR's author isn't the viewer.
+
+1. **Review.** Run Setup and review-mode steps 4-8 as usual. Every pass still applies; the user wants the same bar their reviewers hold.
+2. **Draft the notes yourself.** Skip the casey-voice-writer, since these comments are notes for the agent and the user, not text a reviewer reads. Write one block per finding in `$S/draft_to_json.py`'s format: the problem and its evidence in a sentence or two, tagged must-fix, minor or nit, then any suggestion block verbatim. Convert with `$S/draft_to_json.py --no-lint $T/draft.md $T/review.json`.
+3. **Post** with `$S/post_review.py <pr> $T/review.json`. It appends to the user's existing pending review if there is one. Never submit it.
+4. **Fix.** Refresh the state with `$S/pr_state.py <pr> > $T/state.json`, then run feedback mode (`references/feedback.md`). Its workspace check still applies, since the fixes land on the PR branch rather than in the review worktrees. The list is the user's pending comments, both the new ones and any already there. Leave other reviewers' threads alone unless the user asked to address those too. A suggestion block or a must-fix with one obvious fix counts as clear.
+5. **Report** once, at the end. Lead with how many findings the review posted and how many were fixed and discarded, then follow feedback mode's report. Ask about re-requesting review only when another reviewer's threads were part of the run.

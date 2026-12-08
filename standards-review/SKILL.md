@@ -26,7 +26,7 @@ When the mode isn't clear from context, use report mode.
 
 ## Procedure
 
-1. **Get the code local.** For someone else's PR, check it out in a separate worktree first, outside the main clone. Pick the base. For a PR, it's the branch the PR targets: `gh pr view <n> --json baseRefName`, then `origin/<that>`. A stacked PR on GitHub usually still targets master and carries the commits below it. With no PR, use `origin/master`, or the release branch for a backport. A pr-review re-review may give a narrower base (the commits since the last review). A fix-mode run on the user's own branch always covers the whole branch, because repetition and coined names build up across commits and no slice shows them. If a fix-mode caller gave a narrow base, say so in the notes.
+1. **Get the code local.** For someone else's PR, check it out in a separate worktree first, outside the main clone. Pick the base. For a PR, it's the branch the PR targets: `gh pr view <n> --json baseRefName`, then `origin/<that>`. A stacked PR on GitHub usually still targets master and carries the commits below it. With no PR, use `origin/master`, or the release branch for a backport. A caseydavenport:pr re-review may give a narrower base (the commits since the last review). A fix-mode run on the user's own branch always covers the whole branch, because repetition and coined names build up across commits and no slice shows them. If a fix-mode caller gave a narrow base, say so in the notes.
 2. **Run the linter.**
 
    ```bash

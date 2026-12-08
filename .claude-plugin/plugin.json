@@ -1,6 +1,6 @@
 {
   "name": "caseydavenport",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Casey Davenport's Go standards, PR review and description, writing voice, design review, grilling and benchmark skills",
   "author": {
     "name": "Casey Davenport"
@@ -13,8 +13,7 @@
     "./design-review",
     "./gh-stack",
     "./grill-me",
-    "./pr-description",
-    "./pr-review",
+    "./pr",
     "./standards-review"
   ],
   "agents": [
