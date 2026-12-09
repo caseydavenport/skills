@@ -44,6 +44,7 @@ test:
 	uv run -q --python 3.12 pr/scripts/pr_lint.py --self-test
 	python3 casey-voice/scripts/casey_lint.py --self-test
 	python3 pr/scripts/arch_gate.py --self-test
+	python3 pr/scripts/review_history.py --self-test
 
 # Show each skill folder and whether .claude-plugin/plugin.json lists it.
 list:

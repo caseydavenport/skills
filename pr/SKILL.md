@@ -30,6 +30,7 @@ An explicit first argument (`/caseydavenport:pr feedback 14799`) wins. Otherwise
 
 - `$S` means `${CLAUDE_SKILL_DIR}/scripts`. `$T` means a scratch directory for this run: `$CLAUDE_JOB_DIR/tmp` in a background job, otherwise `/tmp/pr-<N>`.
 - `$S/pr_state.py <pr> > $T/state.json` dumps everything a mode needs about a PR's review state: the viewer, the author, the user's pending review with its comments, every other thread with its replies, submitted reviews, and the commentable line ranges.
+- `$S/review_history.py check <pr>` reports whether the review modes already ran on the PR's head commit, from the body's Review history and the user's own GitHub reviews; `record` adds a run to that history on the user's own PR.
 - Text under the user's name goes through the `caseydavenport:casey-voice-writer` agent. The main session never drafts it.
 - Modes hand off to each other. Feedback runs describe when a round changes what the PR does, and self-review is review followed by feedback.
 

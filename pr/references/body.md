@@ -90,6 +90,7 @@ Investigation narrative, alternatives considered, and answers to questions nobod
 - Include only the headings that have content. A trivial PR (typo, version bump, regenerated files) can drop the block entirely.
 - Write for a reader with no session history: full sentences, exact identifiers and paths, PR and issue links. State facts, not the story of finding them: "the Felix side and the KDD backend were ruled out" goes under **Constraints and gotchas**, and how the bug reproduces goes under **Verification**, but not the order things were tried or how long it took.
 - A review round that changes the approach adds a **Review changes** heading saying what changed and why.
+- **Review history** is the last heading in the block, one line per review-mode run: `- <short SHA> <mode>, <date>: <note>`. `scripts/review_history.py` writes it, and the review modes read it to avoid reviewing the same commit twice. Never write, reword or reorder these lines; a body update carries the section over byte-for-byte.
 - The block is collapsed, not secret. Everyone can expand it, so the same rules apply as anywhere in the body: no customer names, no credentials, and no links to private repos from a public one.
 - Never put a ` ```release-note ` fence inside it; the release-note generator reads every fence in the body.
 
