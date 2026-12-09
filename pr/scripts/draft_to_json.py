@@ -8,6 +8,10 @@ Draft format, one block per header line:
   === REPLY PRRT_xxx           reply to an existing thread
   === EDIT PRRC_xxx            replacement text for a pending comment
 
+A comment header may end in a review-pass tag, `=== path/to/file.go:42 [standards]`,
+which becomes the comment's "source" so the review edit log can say which pass
+wrote each comment the user changed.
+
 Linting the whole draft at once trips the per-artifact budget, since a review
 holds many short comments, so each block is linted as its own review comment.
 """
@@ -89,13 +93,15 @@ def main():
         elif head.startswith("EDIT "):
             req["edits"].append({"comment_id": head.split()[1], "body": body})
         else:
-            m = re.match(r"(.+):(\d+)(?:-(\d+))?$", head)
+            m = re.match(r"(.+?):(\d+)(?:-(\d+))?(?:\s+\[([\w-]+)\])?$", head)
             if not m:
                 sys.exit(f"bad block header: === {head}")
             path, first, last = m.group(1), int(m.group(2)), m.group(3)
             c = {"path": path, "line": int(last) if last else first, "body": body}
             if last:
                 c["start_line"] = first
+            if m.group(4):
+                c["source"] = m.group(4)
             req["comments"].append(c)
         if not args.no_lint and body:
             problems.append(lint(head, body))

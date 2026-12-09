@@ -12,6 +12,7 @@ Arguments: a PR (URL, `owner/name#N`, or `N` in the current repo), optionally an
 
 1. **State.** `$S/pr_state.py <pr> > $T/state.json`. It holds the PR's refs and head SHA, the user's pending review with its threads, every other thread with replies, their submitted reviews, and the line ranges a comment may target.
    **Earlier runs.** `$S/review_history.py check <pr> > $T/history.json`. Exit 3 means the head commit was already reviewed: an entry in the body's Review history, or one of the user's own GitHub reviews (submitted or pending) on that commit. Stop before any pass, tell the user which run covered it (its entry line or review URL), and go on only if they ask for another pass. A pending review the user started by hand matches too, so name it rather than assuming it came from this skill. Keep the head SHA from `$T/state.json` for the record step at the end; fixes pushed during the run don't change which commit was reviewed.
+   **Edit log.** `$S/review_edits.py harvest`. It compares every review an earlier run posted with what the user submitted, or notes that they discarded it, and logs the difference. When it harvested any, give its counts in one line of the report.
 2. **Checklist.** Read `${CLAUDE_SKILL_DIR}/checklist.md`, and the review section of `~/.claude/overlays/pr.md` if it exists, now, so it is in context before `/code-review` forks. Every pass in this run applies it. When the overlay names another skill to load for PRs that touch certain paths, match those paths against the files under `commentable` in `$T/state.json` and invoke the skill here, for the same reason: the fork only inherits what is already in context.
 3. **Worktrees.** Fetch the PR into the main clone without trusting any remote name, then add two worktrees under `$T`:
 
@@ -40,8 +41,9 @@ Arguments: a PR (URL, `owner/name#N`, or `N` in the current repo), optionally an
    - Each comment follows the "Code Review Comments" rules in `${CLAUDE_PLUGIN_ROOT}/casey-voice/references/pr-workflow.md`: one point per comment, the phrasing matched to how much it matters, then its suggestion block copied verbatim. Never edit inside a suggestion block. Mark each finding you pass as must-fix, minor, or nit. A minor one gets an out for the author. A nit (a style or taste point, usually from the standards pass) opens with "This is a nit / personal preference from my standards reviewer, so feel free to ignore: " and must carry a suggestion block, so write one for any nit that lacks a hunk.
    - Lead each finding in the brief with its design-level reason: what the system guarantees, or what breaks and for whom. Pass function names and `file:line` separately, marked as evidence the writer may link, so the comment argues from the design rather than tracing code.
    - Mark architecture findings minor. Each asks "why not this?": it names the cost the reviewer sees and the alternative, then asks whether the author weighed it, leaving room for a reason the reviewer missed. Pass the agent's problem, alternative and evidence, never its `term` field, so the comment stays in plain Go terms. They carry no suggestion block.
+   - End each comment header with the pass that found it, `[correctness]`, `[standards]` or `[architecture]`, or the overlay's tag such as `[e2e]`. Pass the tag with each finding; it feeds the review edit log and never reaches GitHub.
    - Run `$S/draft_to_json.py $T/draft.md $T/review.json` and fix every lint hit it reports before returning.
-10. **Post.** `$S/post_review.py <pr> $T/review.json`. It appends to the user's pending review, or creates a pending one, and never submits. It lists comments whose lines fall outside the diff under `rejected`; put those in the report instead.
+10. **Post.** `$S/post_review.py <pr> $T/review.json --track review --sha <head SHA>`. It appends to the user's pending review, or creates a pending one, and never submits. It lists comments whose lines fall outside the diff under `rejected`; put those in the report instead. `--track` saves what it posted, so a later harvest can show what the user changed before submitting.
 11. **Record.** `$S/review_history.py record <pr> --mode review --sha <head SHA> --note "<n> comments posted"`. On the user's own PR it adds the entry to the body's Review history. On anyone else's PR it leaves the body alone, since the pending review already records the commit it was made on.
 
 ## Re-review mode
@@ -55,7 +57,7 @@ Arguments: a PR (URL, `owner/name#N`, or `N` in the current repo), optionally an
 6. **Resolve the addressed threads**: `$S/resolve_threads.py <thread_id>...`. Resolving can be undone in the UI, so it doesn't wait for approval. Every other verdict stays open for the user.
 7. **Review what's new.** Run step 4 of review mode on the new code. When the last-reviewed commit is still an ancestor of the head, tell the code-review fork to focus on `git diff <last reviewed>..HEAD`, and give caseydavenport:standards-reviewer that commit as its base. Run `arch_gate.py` with that commit as `--base` too, so a delta that only applies review suggestions skips the architecture pass. After a force-push, review the whole PR. Then do steps 5-7 of review mode.
 8. **Blockers.** A blocker is an open or partial thread, or a new finding, that breaks correctness, security, the build or compatibility, or that leaves a bug fix or feature without tests (P5). Answered threads whose reasons don't hold count as open.
-9. **Draft and post.** As in review-mode steps 9-10. Partial and open threads, and answered ones whose reasons don't hold, get a short follow-up as an `=== REPLY <thread_id>` block. New findings get comment blocks.
+9. **Draft and post.** As in review-mode steps 9-10, with `--track re-review`. Partial and open threads, and answered ones whose reasons don't hold, get a short follow-up as an `=== REPLY <thread_id>` block. New findings get comment blocks.
 10. **Record** as in review-mode step 11, with `--mode re-review` and a note giving the threads resolved and the new comments posted.
 
 ## Report to the user
@@ -63,7 +65,7 @@ Arguments: a PR (URL, `owner/name#N`, or `N` in the current repo), optionally an
 Lead with the link to the pending review and the verdict (re-review: "no blockers" or the blocker count). Then, as applicable:
 
 - New comments added, one line each (`path:line`, the point, whether it carries a suggestion).
-- Problems found in the user's existing pending comments, each with its proposed edit, move, or delete. Apply approved edits with `=== EDIT` blocks through `post_review.py`; a delete is `deletePullRequestReviewComment` through `gh api graphql`.
+- Problems found in the user's existing pending comments, each with its proposed edit, move, or delete. Apply approved edits with `=== EDIT` blocks through `post_review.py`, with the run's `--track` and `--sha`; a delete is `deletePullRequestReviewComment` through `gh api graphql`.
 - Re-review: threads resolved (with links), then answered, partial and open threads, each with its verdict and a one-line reason.
 - Comments rejected because they fall outside the diff, and standards findings that couldn't be turned into suggestions.
 - Whether the standards pass ran, or why it didn't (no matching files).
@@ -71,13 +73,15 @@ Lead with the link to the pending review and the verdict (re-review: "no blocker
 
 Never reply to another reviewer's thread or submit the review. The pending review is the user's to edit and send.
 
+When the user asks to reword, move or drop a comment this run posted, make the change, then log why in their words: `$S/review_edits.py note <pr> --comment <PRRC_ id> --reason "<why>"`. Leave out `--comment` for a reason about the whole review. The reason is the part of the edit log a diff can't show.
+
 ## Self-review mode
 
 Review the user's own PR, then fix what the review found in the same run. The findings go into the user's pending review first, so whatever isn't fixed stays there as a to-do they can read in the GitHub UI. Stop if the PR's author isn't the viewer.
 
 1. **Review.** Run Setup and review-mode steps 4-8 as usual. Every pass still applies; the user wants the same bar their reviewers hold.
 2. **Draft the notes yourself.** Skip the casey-voice-writer, since these comments are notes for the agent and the user, not text a reviewer reads. Write one block per finding in `$S/draft_to_json.py`'s format: the problem and its evidence in a sentence or two, tagged must-fix, minor or nit, then any suggestion block verbatim. Convert with `$S/draft_to_json.py --no-lint $T/draft.md $T/review.json`.
-3. **Post** with `$S/post_review.py <pr> $T/review.json`. It appends to the user's existing pending review if there is one. Never submit it.
+3. **Post** with `$S/post_review.py <pr> $T/review.json`, without `--track`: these notes are for the agent, so the review edit log skips them. It appends to the user's existing pending review if there is one. Never submit it.
 4. **Fix.** Refresh the state with `$S/pr_state.py <pr> > $T/state.json`, then run feedback mode (`references/feedback.md`). Its workspace check still applies, since the fixes land on the PR branch rather than in the review worktrees. The list is the user's pending comments, both the new ones and any already there. Leave other reviewers' threads alone unless the user asked to address those too. A suggestion block or a must-fix with one obvious fix counts as clear.
 5. **Record** after feedback mode has pushed and updated the body, so a body rewrite can't drop the entry: `$S/review_history.py record <pr> --mode self-review --sha <head SHA from Setup> --note "<n> findings posted, <m> fixed in <short SHA of the last fix commit>"`. With nothing fixed, the note says so. The next self-review then runs on the fix commits' head, which has no entry yet.
 6. **Report** once, at the end. Lead with how many findings the review posted and how many were fixed and discarded, then follow feedback mode's report. Ask about re-requesting review only when another reviewer's threads were part of the run.
