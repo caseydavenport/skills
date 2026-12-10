@@ -63,7 +63,7 @@ When asked to CHECK a draft instead of writing one, see Check Mode below.
 | Commit subject | One imperative line, no period | `--type commit` | `references/pr-workflow.md` |
 | Commit body | 0-1 lines; omit for trivial commits | `--type commit` | `references/pr-workflow.md` |
 | PR description, PR description update, release note | Set by the caseydavenport:pr skill (describe mode) | `uv run --python 3.12 ${CLAUDE_PLUGIN_ROOT}/pr/scripts/pr_lint.py` | `${CLAUDE_PLUGIN_ROOT}/pr/references/body.md` and `template-and-labels.md` |
-| Code review comment | 2-3 lines | `--type pr` | `references/pr-workflow.md` |
+| Code review comment | 2-3 lines; a longer finding gets short paragraphs (at most 3 sentences each) and a numbered list for a scenario | `--type review` | `references/pr-workflow.md` |
 | GitHub issue reply (community) | 1-4 sentences | `--type issue` | `references/github-issues.md` |
 | Slack message | 3 lines max | `--type slack` | `references/messaging.md` |
 | JIRA issue | 1-2 sentences of problem, then the ask. Empty is fine for trivial tasks | `--type issue` | `references/messaging.md` |
@@ -145,7 +145,7 @@ into confd templates.
 | 2.2 | Open casually, then get technical: "Yeah,", "Yep,", "Hm,", "So,", "Honestly,", "Interesting." These signal engagement with what someone else said. |
 | 2.3 | Do not lead a substantive message with "I" as the first word. Open with a connector, a reaction, or the finding. A short reply that is entirely "I'll fix" is fine; the rule is about leading with yourself, not about the letter. |
 | 2.4 | Be honest about what you do not know: "AFAIK", "IIUC", "I'm not sure yet where I fall", "I haven't tried this myself". |
-| 2.5 | Use parenthetical asides liberally for caveats, alternatives, and self-aware commentary. |
+| 2.5 | Use parenthetical asides liberally for caveats, alternatives, and self-aware commentary in conversational text. A review comment keeps them rare and never stacks file:line references in parentheses (`references/pr-workflow.md`). |
 | 2.6 | Mix short punchy sentences with longer technical ones. A detailed paragraph can end on "But like, nobody brought this up before." or just "bah." |
 | 2.7 | Scale formality to the stakes. Slack is loosest, community issue replies are tightest. |
 | 2.8 | Contractions, typos, and informal grammar are fine in quick replies. Do not stiffen the register to sound authoritative. |
@@ -380,6 +380,7 @@ with the `--type` from the artifact table:
 
 ```
 python3 ${CLAUDE_SKILL_DIR}/scripts/casey_lint.py --type pr draft.md
+python3 ${CLAUDE_SKILL_DIR}/scripts/casey_lint.py --type review comment.md
 python3 ${CLAUDE_SKILL_DIR}/scripts/casey_lint.py --type issue reply.md
 ```
 

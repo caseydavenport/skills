@@ -13,7 +13,8 @@ which becomes the comment's "source" so the review edit log can say which pass
 wrote each comment the user changed.
 
 Linting the whole draft at once trips the per-artifact budget, since a review
-holds many short comments, so each block is linted as its own review comment.
+holds many short comments, so each block is linted on its own: comments and
+replies as `--type review`, the BODY block as `--type pr`.
 """
 
 import argparse
@@ -48,14 +49,16 @@ def parse(text):
 
 
 def lint(head, body):
-    """Lints one block as a PR artifact and returns its findings under a
-    "--- head" line, or "" when clean. Rule 7.3 bans identifiers in PR
-    descriptions, but an inline comment has to name the code it's on, so 7.3
-    hits and their hints are dropped outside the review body."""
+    """Lints one block and returns its findings under a "--- head" line, or ""
+    when clean. A comment or reply is linted as a review comment (no severity
+    label, short paragraphs, few file:line references); the BODY block as a PR
+    artifact. Rule 7.3 bans identifiers in PR descriptions, but an inline
+    comment has to name the code it's on, so 7.3 hits are dropped outside BODY."""
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as f:
         f.write(body)
     try:
-        out = subprocess.run([sys.executable, LINT, "--type", "pr", f.name], capture_output=True, text=True)
+        kind = "pr" if head == "BODY" else "review"
+        out = subprocess.run([sys.executable, LINT, "--type", kind, f.name], capture_output=True, text=True)
     finally:
         os.unlink(f.name)
     if out.returncode == 0:

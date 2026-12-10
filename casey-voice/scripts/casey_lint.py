@@ -13,6 +13,7 @@ stripped before every prose check.
 
 Usage:
   python3 casey_lint.py --type pr draft.md
+  python3 casey_lint.py --type review comment.md
   python3 casey_lint.py --type comment pkg/foo/bar.go
   cat msg.txt | python3 casey_lint.py --type slack -
   python3 casey_lint.py --self-test
@@ -22,11 +23,12 @@ import json
 import re
 import sys
 
-TYPES = ("prose", "pr", "commit", "comment", "issue", "slack", "doc", "release-note")
+TYPES = ("prose", "pr", "review", "commit", "comment", "issue", "slack", "doc", "release-note")
 
 # Sentence budgets by artifact class. None means "no countable budget".
 BUDGETS = {
     "pr": 4,
+    "review": None,  # one review comment; check_review caps paragraphs instead
     "issue": 4,
     "release-note": 1,
     "prose": None,
@@ -526,6 +528,43 @@ def check_identifiers(raw, findings):
         add(findings, "7.3", line, token, "describe the behavior in domain terms")
 
 
+# A review comment opens with its point, never a severity label (pr-workflow.md).
+SEVERITY_LABEL = re.compile(
+    r"^\s*(\*\*)?(important|nit|minor|major|blocker|critical|must[- ]fix|suggestion)"
+    r"(\*\*)?\s*:", re.I)
+# A file:line reference in prose, e.g. design.md:1480 or ipam.go:12-20.
+FILE_REF = re.compile(r"\b[\w./-]+\.(?:md|go|py|ya?ml|sh|ts|tsx|js|json|toml|tpl):\d+(?:-\d+)?\b")
+LIST_ITEM = re.compile(r"^\s*([-*]|\d+[.)])\s")
+REVIEW_SENTENCE_CAP = 6
+REVIEW_REF_CAP = 2
+
+
+def check_review(raw, body, findings):
+    """Readability for one review comment: no severity label, short paragraphs,
+    a sentence ceiling that leaves numbered steps out, and few line references.
+
+    A finding with a scenario needs room, so the cap is per paragraph plus a
+    loose total, rather than the four-sentence PR budget that pushed drafts
+    into long sentences stacked with parentheticals.
+    """
+    first = next((l for l in lines_of(raw) if l.strip()), "")
+    if SEVERITY_LABEL.match(first):
+        add(findings, "pr-workflow", 1, first[:40],
+            "open with the point; say how much it matters in words, never a label")
+    check_paragraphs(body, findings)
+    prose = "\n".join(l for l in lines_of(body) if l.strip() and not LIST_ITEM.match(l))
+    sents = [s for s in SENTENCE_SPLIT.split(prose) if len(s.split()) >= 3]
+    if len(sents) > REVIEW_SENTENCE_CAP:
+        add(findings, "1.2", 1, f"{len(sents)} sentences outside lists, cap is {REVIEW_SENTENCE_CAP}",
+            "cut sentences, or move a scenario's steps into a numbered list")
+    unfenced = re.sub(r"```.*?```", "", raw, flags=re.S)
+    unfenced = re.sub(r"\]\(https?://[^)]*\)", "]", unfenced)
+    refs = FILE_REF.findall(unfenced)
+    if len(refs) > REVIEW_REF_CAP:
+        add(findings, "pr-workflow", 1, f"{len(refs)} file:line references, cap is {REVIEW_REF_CAP}",
+            "keep the one or two the reader must open; the comment's anchor needs none")
+
+
 def check_paragraphs(body, findings, max_sents=3, rule="1.1"):
     """5.9/1.1: a thought past the sentence threshold is a bullet list.
 
@@ -536,7 +575,8 @@ def check_paragraphs(body, findings, max_sents=3, rule="1.1"):
     for para in body.split("\n\n"):
         lines = para.count("\n") + 1
         stripped = para.strip()
-        if stripped and not re.match(r"^\s*([-*#>|]|\d+\.)", stripped):
+        # A list item needs a space after its marker, so a paragraph that opens in bold still counts.
+        if stripped and not re.match(r"^\s*([-*]\s|[#>|]|\d+[.)]\s)", stripped):
             sents = [s for s in SENTENCE_SPLIT.split(stripped) if len(s.split()) >= 3]
             if len(sents) > max_sents:
                 add(findings, rule, offset, f"paragraph of {len(sents)} sentences",
@@ -819,8 +859,10 @@ def lint(raw, kind):
         check_spelling(body, findings)
         check_tells(body, raw, findings)
     check_bullets(body, findings)
-    if kind in ("pr", "issue", "slack", "doc", "prose", "release-note"):
+    if kind in ("pr", "review", "issue", "slack", "doc", "prose", "release-note"):
         check_opener(body, findings)
+    if kind == "review":
+        check_review(raw, body, findings)
     if kind == "slack":
         check_slack(body, findings)
     else:
@@ -853,6 +895,10 @@ def report(findings, kind):
 
 
 SELF_TESTS = [
+    ("review", "**Important:** The release path frees the IP before the VM leaves.", "pr-workflow"),
+    ("review", "Nit: the name reads oddly here.", "pr-workflow"),
+    ("review", "So, this frees the IP early (a.md:1) and races (b.md:2-4) with the sync (c.go:3).", "pr-workflow"),
+    ("review", "So, the home frees the IP. The peer still holds it. Nothing tells the home. The VM keeps running there.", "1.1"),
     ("prose", "So, the fix uses a cache — which helps.", "4.1"),
     ("prose", "So, this is a robust solution.", "4.4"),
     ("prose", "That retry count is load-bearing.", "4.5"),
@@ -951,6 +997,12 @@ SELF_TESTS = [
     ("comment", "// The resync loop showcases the new backoff.\nvar x int", "FP2"),
 ]
 SELF_CLEAN = [
+    ("review", "So, the home frees the IP too early, because the release reads design.md:12.\n\n"
+               "Say x runs on a:\n\n1. x migrates to b.\n2. The source misses the event.\n"
+               "3. The home frees the IP.\n4. A new pod gets the same IP.\n\n"
+               "Should the release wait for the peer?"),
+    ("review", "Yep, I was wrong about this. [ipam.go:10](https://github.com/o/r/blob/x/ipam.go#L10) "
+               "treats it as a VM allocation."),
     ("comment",
      "// readWidgetCounts reads the widget figures for the namespace the request was routed to. The\n"
      "// figures come from the API server, read with the caller's own identity, because listing the widgets\n"
