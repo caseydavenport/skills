@@ -1,6 +1,6 @@
 ---
 name: pr
-description: The user's pull request workflow, one mode per job. describe - open a PR, rewrite its body, title, labels or release note after pushes or a review round, or check a body. review - review a PR into a PENDING GitHub review with /code-review, standards and architecture passes and a checklist; re-review checks whether earlier comments were addressed. feedback - address review comments on the user's own PR, fixing, pushing, resolving threads and updating the body. self-review - review the user's own PR, then fix what it found. Use for "open a PR", "update the PR description", "review <PR>", "re-review", "did they address my comments", "address the feedback", "fix the comments on my PR", "see pending feedback", "self-review", "what do I change in your reviews", and after any push that changes what a PR does. Never submits a review or replies to a human reviewer.
+description: The user's pull request workflow, one mode per job. describe - open a PR, rewrite its body, title, labels or release note after pushes or a review round, or check a body. review - review a PR into a PENDING GitHub review with /code-review, standards and architecture passes and a checklist; re-review checks whether earlier comments were addressed. feedback - address review comments on the user's own PR, fixing, pushing, resolving threads and updating the body. self-review - review the user's own PR, then fix what it found. status - check all of the user's open PRs and group the ones that need them: unanswered review feedback, approved PRs ready to merge, bot-only comments. Use for "which of my PRs need attention", "status of my PRs", "what feedback is waiting on me", "go through my open PRs", "open a PR", "update the PR description", "review <PR>", "re-review", "did they address my comments", "address the feedback", "fix the comments on my PR", "see pending feedback", "self-review", "what do I change in your reviews", and after any push that changes what a PR does. Never submits a review or replies to a human reviewer.
 ---
 
 # pr
@@ -14,6 +14,7 @@ One skill for every job on a pull request. Each mode lives in its own reference 
 | `re-review` | Checking whether the user's earlier review comments were addressed | `references/review.md`, re-review mode |
 | `feedback` | Addressing review comments, or the user's own pending comments, on the user's own PR | `references/feedback.md` |
 | `self-review` | Reviewing the user's own PR and fixing what the review finds, in one run | `references/review.md`, self-review mode, then `references/feedback.md` |
+| `status` | Checking all of the user's open PRs for unanswered feedback, approvals and stalls, read-only | `references/status.md` |
 
 ## Picking the mode
 
@@ -23,6 +24,7 @@ An explicit first argument (`/caseydavenport:pr feedback 14799`) wins. Otherwise
 - "Self-review", "review and fix my PR", or a review request that also asks for fixes on the user's own PR means `self-review`.
 - "Review" with no other cue means `review`, even on the user's own PR. The findings land in their pending review for them to read, and nothing is fixed.
 - A push that changes what an open PR does means `describe`, to bring the body back in line.
+- A question about the user's PRs as a set, with no single PR named ("which PRs need me", "anything waiting on me"), means `status`. Status only reports; following up on one of its PRs is `feedback`.
 
 `pr_state.py` reports the PR's author and the viewer, so check it when the request is ambiguous rather than asking.
 
