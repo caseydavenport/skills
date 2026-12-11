@@ -31,12 +31,12 @@ FIELDS = """
       statusCheckRollup { state }
     } }
   }
-  reviews(last: 30) { nodes { author { __typename login } state submittedAt body url } }
-  comments(last: 30) { nodes { author { __typename login } createdAt body url } }
+  reviews(last: 30) { nodes { author { __typename login } authorAssociation state submittedAt body url } }
+  comments(last: 30) { nodes { author { __typename login } authorAssociation createdAt body url } }
   reviewThreads(first: 100) {
     nodes {
       isResolved isOutdated path
-      comments(last: 20) { nodes { author { __typename login } createdAt body url } }
+      comments(last: 20) { nodes { author { __typename login } authorAssociation createdAt body url } }
     }
   }
 """
@@ -121,7 +121,7 @@ def summarize(pr, me, ignore, fresh_days, now):
             continue
         asks.append({"kind": "thread", "by": login(last), "bot": bot, "at": last["createdAt"],
                      "path": t["path"], "outdated": t["isOutdated"], "replies": len(cs) - 1,
-                     "url": last["url"], "body": clip(last["body"])})
+                     "url": last["url"], "role": last.get("authorAssociation"), "body": clip(last["body"])})
 
     # A person's review counts when it postdates the viewer's last word and
     # requests changes or leaves a comment body. Approvals and bot summaries
@@ -131,7 +131,8 @@ def summarize(pr, me, ignore, fresh_days, now):
             continue
         if r["state"] == "CHANGES_REQUESTED" or (r["state"] == "COMMENTED" and r["body"].strip()):
             asks.append({"kind": "review", "state": r["state"], "by": login(r), "bot": False,
-                         "at": r["submittedAt"], "url": r["url"], "body": clip(r["body"])})
+                         "at": r["submittedAt"], "url": r["url"], "role": r.get("authorAssociation"),
+                         "body": clip(r["body"])})
 
     # A top-level comment counts only from a person, since bot comments here
     # are previews, CI reports and CLA checks.
@@ -139,7 +140,7 @@ def summarize(pr, me, ignore, fresh_days, now):
         if login(c) == me or is_bot(c, ignore) or c["createdAt"] <= last_word:
             continue
         asks.append({"kind": "comment", "by": login(c), "bot": False, "at": c["createdAt"],
-                     "url": c["url"], "body": clip(c["body"])})
+                     "url": c["url"], "role": c.get("authorAssociation"), "body": clip(c["body"])})
 
     asks.sort(key=lambda a: a["at"])
     human = [a for a in asks if not a["bot"]]
